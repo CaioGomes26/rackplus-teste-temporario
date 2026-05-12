@@ -50,7 +50,7 @@ Desenvolver uma aplicação web moderna e responsiva capaz de:
 
 * Dashboard de monitoramento
 * Cards dinâmicos de dispositivos
-* Status online/offline/erro
+* Feedback de status
 * Interface responsiva
 * Sidebar interativa
 * Sistema administrativo
@@ -62,20 +62,18 @@ Desenvolver uma aplicação web moderna e responsiva capaz de:
 
 | Etapa                  | Data       |
 | ---------------------- | ---------- |
-| Desenvolvimento do MVP | 15/06/2026 |
+| Lançamento do MVP      | 15/06/2026 |
 | Lançamento v1.0        | 01/07/2026 |
 
 ---
 
 ## Integrantes
 
-| Nome            | Função                        |
-| --------------- | ----------------------------- |
-| Daniel Campos   | Representante / Desenvolvedor |
-| Jenifer Ventura | Documentação e Frontend       |
-| Caio Gomes      | Backend                       |
-| Tiago Martins   | Banco de Dados                |
-| Rafael Eloisio  | Testes e Suporte              |
+|  Daniel Campos    |  
+|  Jenifer Ventura  |  
+|  Caio Gomes       |  
+|  Tiago Martins    |  
+|  Rafael Eloisio   |  
 
 ---
 

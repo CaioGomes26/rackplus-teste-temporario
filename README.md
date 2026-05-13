@@ -1,21 +1,17 @@
 # Rack Plus
+ **Status do Projeto:** Em desenvolvimento🚧
 
 Sistema web de monitoramento e gerenciamento de dispositivos desenvolvido como projeto de TCC.
 
 ---
 
 ## Sobre o Projeto
-
-O Rack Plus é uma plataforma desenvolvida para facilitar o monitoramento de dispositivos em tempo real, permitindo o gerenciamento centralizado de informações, identificação rápida de falhas e visualização intuitiva dos equipamentos.
-
-O sistema foi idealizado para ambientes corporativos, laboratórios e setores técnicos que necessitam acompanhar o status de diversos dispositivos simultaneamente.
+Plataforma desenvolvida para ambientes técnicos e corporativos, com o objetivo de centralizar a gestão de infraestrutura. O sistema permite o monitoramento de dispositivos em tempo real, facilitando a identificação rápida de falhas através de um dashboard interativo.
 
 ---
 
 ## Objetivo
-
 Desenvolver uma aplicação web moderna e responsiva capaz de:
-
 * Monitorar dispositivos em tempo real
 * Exibir status dos equipamentos
 * Centralizar informações em dashboard
@@ -24,71 +20,35 @@ Desenvolver uma aplicação web moderna e responsiva capaz de:
 
 ---
 
-## Tecnologias Utilizadas
+## 🛠️ Tecnologias Utilizadas
 
-### Backend
+| Camada | Tecnologias |
+| :--- | :--- |
+| **Backend** | Python, Django, Django REST Framework |
+| **Frontend** | HTML5, CSS3, JavaScript, Bootstrap 5 |
+| **Banco de Dados** | SQLite (Dev), MySQL (Produção) |
+| **Ferramentas** | Git, GitHub, VS Code |
 
-* Python
-* Django
-* SQLite / MySQL
-
-### Frontend
-
-* HTML5
-* CSS3
-* JavaScript
-
-### Ferramentas
-
-* Git
-* GitHub
-* VS Code
-
----
-
-## Funcionalidades
-
-* Dashboard de monitoramento
-* Cards dinâmicos de dispositivos
-* Feedback de status
-* Interface responsiva
-* Sidebar interativa
-* Sistema administrativo
-* Organização visual moderna
 
 --- 
 
 ## Cronograma
 
-| Etapa                  | Data       |
-| ---------------------- | ---------- |
-| Lançamento do MVP      | 15/06/2026 |
-| Lançamento v1.0        | 01/07/2026 |
+| Etapa | Data (Previsão) |
+| :--- | :--- |
+| Lançamento do MVP | 15/06/2026 |
+| Lançamento v1.0 | 01/07/2026 |
 
 ---
 
-## Integrantes
-
-|  Daniel Campos    |  
-|  Jenifer Ventura  |  
-|  Caio Gomes       |  
-|  Tiago Martins    |  
-|  Rafael Eloisio   |  
-
----
-
-## Tema do TCC
-
--
+## Equipe Responsável
+* **Caio Gomes** (Representante)
+* Daniel Campos
+* Jenifer Ventura
+* Rafael Eloisio
+* Tiago Martins
 
 ---
 
 ## Licença
-
-Este projeto possui finalidade acadêmica e educacional.
-
----
-
-## Rack Plus
-
-Projeto desenvolvido para o Trabalho de Conclusão de Curso (TCC).
+Este projeto possui finalidade estritamente acadêmica e educacional.

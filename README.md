@@ -79,13 +79,7 @@ Desenvolver uma aplicação web moderna e responsiva capaz de:
 
 ## Tema do TCC
 
-### Tema Principal
-
-Sistema Web de Monitoramento de Dispositivos
-
-### Tema Backup
-
-Sistema de Revenda de Veículos com API de Consulta de Placas
+-
 
 ---
 

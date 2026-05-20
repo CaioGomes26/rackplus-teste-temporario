@@ -87,3 +87,7 @@ USE_TZ = True
 
 
 STATIC_URL = 'static/'
+
+LOGIN_URL = 'login'  # Para onde redirecionar usuários não autenticados
+LOGIN_REDIRECT_URL = '/'  # Para onde redirecionar após login bem-sucedido
+LOGOUT_REDIRECT_URL = 'login'  # Para onde redirecionar após logout

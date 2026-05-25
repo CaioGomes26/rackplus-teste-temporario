@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login | RACK+{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+  background: url("{% static 'img/teladefundo.png' %}") no-repeat center center fixed;
+  background-size: cover;
+}
+.card {
+  border-radius: 15px;
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.3);
+  max-width: 400px;
+  margin: 0 auto;
+}
+.btn-custom {
+  background-color: rgb(43, 101, 226);
+  color: white;
+}
+.btn-custom:hover {
+  background-color: rgb(30, 70, 180);
+}
+.logo-img {
+  max-height: 120px;
+}
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-8px); }
+  100% { transform: translateX(0); }
+}
+
+.shake {
+  animation: shake 0.4s ease-in-out;
+}
+@media (min-width: 768px) {
+  .logo-img { max-height: 200px; }
+}
+@media (min-width: 1024px) {
+  .logo-img { max-height: 250px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="container d-flex justify-content-center align-items-center min-vh-100">
+  <div class="row w-100 align-items-center justify-content-center">
+    
+    <!-- Logo -->
+    <div class="col-12 col-md-6 col-lg-4 text-center mb-4 mb-md-0 d-flex justify-content-center">
+      <img src="{% static 'img/logo-lateral.png' %}" class="img-fluid logo-img">
+    </div>
+
+    <!-- Form -->
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card p-4">
+        <h1 class="text-center mb-4 h3">Entrar</h1>
+
+        <form method="POST">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label">Usuário</label>
+            <input type="text" name="username" class="form-control" required>
+          </div>
+
+          <label class="form-label">Senha</label>
+          <div class="mb-3 input-group">
+            <input type="password" name="password" id="password" class="form-control" required>
+            <button type="button" class="input-group-text" onclick="togglePassword()">
+              <i class="bi bi-eye-slash" id="eyeIcon"></i>
+            </button>
+          </div>
+          
+          {% if form.errors %}
+            <div class="mb-3 text-danger text-center small"> Usuário ou senha incorretos. Por favor, tente novamente.</div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-custom w-100">Entrar</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</main>
+<style>
+    input::-ms-reveal, input::-ms-clear { /* Esconde o olho padrão do Edge/IE */
+    display: none;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword() {
+  const passwordField = document.getElementById('password');
+  const eyeIcon = document.getElementById('eyeIcon');
+
+  const type = passwordField.type === 'password' ? 'text' : 'password';
+  passwordField.type = type;
+
+  eyeIcon.classList.toggle('bi-eye');
+  eyeIcon.classList.toggle('bi-eye-slash');
+}
+</script>
+{% endblock %}

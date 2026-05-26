@@ -36,12 +36,10 @@
             </div>
         </header>
 
-        <nav class="d-none d-md-flex sidebar py-3 shadow">
-            <a href="{% url 'gestao:home' %}"><img src="{% static 'img/logo.png' %}" class="logo"></a>
-            <div class="menu">
-                <a href="#" data-bs-toggle="modal" data-bs-target="#devModal"><img src="{% static 'img/icon-dashboard.png' %}" alt="dashboard"></a>
-                <a href="#" data-bs-toggle="modal" data-bs-target="#devModal"><img src="{% static 'img/icon-logs.png' %}" alt="logs"></a>
-            </div>
+        <nav class="d-none d-md-flex flex-column align-items-center vh-100 position-fixed top-0 start-0 barra-lateral-desktop py-3 shadow">
+            <a href="{% url 'gestao:home' %}"><img src="{% static 'img/logo.png' %}" class="icone-nav mb-5"></a>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#devModal"><img src="{% static 'img/icon-dashboard.png' %}" class="icone-nav my-2"></a>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#devModal"><img src="{% static 'img/icon-logs.png' %}" class="icone-nav my-2"></a>
         </nav>
 
         <nav class="d-md-none d-flex justify-content-between align-items-center bg-white shadow-sm p-3 sticky-top">

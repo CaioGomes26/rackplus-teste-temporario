@@ -1,90 +1,36 @@
+/* RACK+ Estilos Globais e Layout */
 body {
     background: url("../img/teladefundo.png") no-repeat center center fixed;
     background-size: cover;
 }
 
-/* Sidebar (user-provided) */
-.sidebar {
-    width: 80px;
-    height: 100vh;
-    background: #ecf3ff;
-    position: fixed;
-    left: 0;
-    top: 0;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 20px;
+.barra-lateral-desktop {
+    width: 90px;
+    background-color: #d6d8e5;
+    z-index: 1050;
 }
 
-.logo {
-    width: 50px;
-    margin-bottom: 40px;
+
+@media (min-width: 768px) {
+    .conteudo-principal {
+        margin-left: 90px; 
+    }
 }
 
-.mobile-topbar,
-.mobile-overlay {
-    display: none;
-}
-
-.menu {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.menu img {
-    width: 30px;
-    margin: 20px 0;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.menu img:hover {
-    transform: scale(1.15);
-}
-
-/* small helper for icon images inside the sidebar */
-.sidebar .icone-nav,
-.menu img {
-    width: 30px;
-    height: 30px;
-    object-fit: contain;
+/* Menu Mobile*/
+.offcanvas {
+    width: 90px !important;
+    background-color: #d6d8e5 !important;
+    border: none;
 }
 
 .offcanvas-header .btn-close {
     margin: 0 auto; 
 }
 
-/* Main content offset to accommodate sidebar */
-.conteudo-principal {
-    margin-left: 100px;
-    transition: margin 0.2s ease;
-}
 
-@media (max-width: 767.98px) {
-    .conteudo-principal {
-        margin-left: 0;
-    }
-    .mobile-topbar, .mobile-overlay { display: block; }
+.icone-nav {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
 }
-
-/* Transition styles for cards */
-.transition-hover {
-    transition: transform 0.2s ease-in-out;
-}
-
-.transition-hover:hover {
-    transform: scale(1.02);
-}
-
-/* Status indicator style */
-.indicador-status {
-    display: block;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid rgba(255,255,255,0.8);
-}
-

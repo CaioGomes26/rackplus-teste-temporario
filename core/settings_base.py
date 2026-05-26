@@ -84,3 +84,4 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 
 LOGIN_URL = 'gestao:login'
 LOGIN_REDIRECT_URL = 'gestao:home'
+LOGOUT_REDIRECT_URL = 'gestao:login'

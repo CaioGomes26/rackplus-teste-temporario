@@ -1,3 +1,4 @@
+/* RACK+ Estilos Globais e Layout */
 body {
     background: url("../img/teladefundo.png") no-repeat center center fixed;
     background-size: cover;
@@ -9,9 +10,24 @@ body {
     z-index: 1050;
 }
 
+
+@media (min-width: 768px) {
+    .conteudo-principal {
+        margin-left: 90px; 
+    }
+}
+
+/* Menu Mobile*/
+.offcanvas {
+    width: 90px !important;
+    background-color: #d6d8e5 !important;
+    border: none;
+}
+
 .offcanvas-header .btn-close {
     margin: 0 auto; 
 }
+
 
 .icone-nav {
     width: 40px;

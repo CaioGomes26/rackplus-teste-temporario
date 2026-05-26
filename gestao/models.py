@@ -9,6 +9,12 @@ class Sala(models.Model):
         ordering = ['nome']
         verbose_name = 'Sala'
         verbose_name_plural = 'Salas'
-
+        
+        constraints = [
+            models.UniqueConstraint(
+            fields=['nome', 'localizacao'],
+            name='unique_sala_localizacao'
+        )
+    ]
     def __str__(self):
         return self.nome

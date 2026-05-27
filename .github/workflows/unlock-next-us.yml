@@ -1,8 +1,12 @@
 name: Unlock Next User Story
 
+permissions:
+  issues: write
+
 on:
   issues:
-    types: [closed]
+    types:
+      - closed
 
 jobs:
   unlock-next:
@@ -16,6 +20,9 @@ jobs:
           script: |
             const currentTitle = context.payload.issue.title;
 
+            console.log(`Issue fechada: ${currentTitle}`);
+
+            // Procura padrão USXX
             const match = currentTitle.match(/US(\d+)/);
 
             if (!match) {
@@ -30,6 +37,7 @@ jobs:
 
             console.log(`Próxima sprint: ${nextUS}`);
 
+            // Busca todas as issues
             const issues = await github.rest.issues.listForRepo({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -37,27 +45,35 @@ jobs:
               per_page: 100
             });
 
+            // Procura a próxima US
             const nextIssue = issues.data.find(issue =>
               issue.title.includes(nextUS)
             );
 
             if (!nextIssue) {
-              console.log("Próxima sprint não encontrada.");
+              console.log(`Não encontrou ${nextUS}`);
               return;
             }
 
-            const labels = nextIssue.labels
-              .map(l => typeof l === 'string' ? l : l.name)
+            console.log(`Encontrou issue: ${nextIssue.title}`);
+
+            // Remove label locked
+            const updatedLabels = nextIssue.labels
+              .map(label => typeof label === 'string' ? label : label.name)
               .filter(name => name !== 'locked');
 
-            labels.push('active');
+            // Adiciona active se não existir
+            if (!updatedLabels.includes('active')) {
+              updatedLabels.push('active');
+            }
 
+            // Atualiza issue
             await github.rest.issues.update({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: nextIssue.number,
               state: "open",
-              labels
+              labels: updatedLabels
             });
 
-            console.log(`${nextUS} desbloqueada.`);
+            console.log(`${nextUS} desbloqueada com sucesso.`);

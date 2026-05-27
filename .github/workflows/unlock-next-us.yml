@@ -1,0 +1,63 @@
+name: Unlock Next User Story
+
+on:
+  issues:
+    types: [closed]
+
+jobs:
+  unlock-next:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Unlock next US
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const currentTitle = context.payload.issue.title;
+
+            const match = currentTitle.match(/US(\d+)/);
+
+            if (!match) {
+              console.log("Não é uma User Story.");
+              return;
+            }
+
+            const currentNumber = parseInt(match[1], 10);
+            const nextNumber = currentNumber + 1;
+
+            const nextUS = `US${String(nextNumber).padStart(2, '0')}`;
+
+            console.log(`Próxima sprint: ${nextUS}`);
+
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "all",
+              per_page: 100
+            });
+
+            const nextIssue = issues.data.find(issue =>
+              issue.title.includes(nextUS)
+            );
+
+            if (!nextIssue) {
+              console.log("Próxima sprint não encontrada.");
+              return;
+            }
+
+            const labels = nextIssue.labels
+              .map(l => typeof l === 'string' ? l : l.name)
+              .filter(name => name !== 'locked');
+
+            labels.push('active');
+
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: nextIssue.number,
+              state: "open",
+              labels
+            });
+
+            console.log(`${nextUS} desbloqueada.`);

@@ -1,4 +1,4 @@
-name: Unlock Next User Story
+name: Sprint Automation
 
 permissions:
   issues: write
@@ -9,33 +9,32 @@ on:
       - closed
 
 jobs:
-  unlock-next:
+  manage-sprints:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Unlock next US
+      - name: Auto close sprint and unlock next
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const currentTitle = context.payload.issue.title;
+            const closedIssue = context.payload.issue;
+            const title = closedIssue.title;
 
-            console.log(`Issue fechada: ${currentTitle}`);
+            console.log(`Issue fechada: ${title}`);
 
-            // Procura padrão USXX
-            const match = currentTitle.match(/US(\d+)/);
+            // Detecta US da task
+            const match = title.match(/US(\d+)/);
 
             if (!match) {
-              console.log("Não é uma User Story.");
+              console.log("Issue sem padrão US.");
               return;
             }
 
-            const currentNumber = parseInt(match[1], 10);
-            const nextNumber = currentNumber + 1;
+            const usNumber = match[1];
+            const currentUS = `US${usNumber}`;
 
-            const nextUS = `US${String(nextNumber).padStart(2, '0')}`;
-
-            console.log(`Próxima sprint: ${nextUS}`);
+            console.log(`Sprint detectada: ${currentUS}`);
 
             // Busca todas as issues
             const issues = await github.rest.issues.listForRepo({
@@ -45,35 +44,84 @@ jobs:
               per_page: 100
             });
 
-            // Procura a próxima US
-            const nextIssue = issues.data.find(issue =>
-              issue.title.includes(nextUS)
+            // Todas as tasks da sprint
+            const sprintTasks = issues.data.filter(issue =>
+              issue.title.includes(`[${currentUS}]`) &&
+              issue.title.includes('[T')
             );
 
-            if (!nextIssue) {
-              console.log(`Não encontrou ${nextUS}`);
+            console.log(`Tasks encontradas: ${sprintTasks.length}`);
+
+            // Verifica se todas estão fechadas
+            const openTasks = sprintTasks.filter(issue =>
+              issue.state === "open"
+            );
+
+            if (openTasks.length > 0) {
+              console.log(`Ainda existem ${openTasks.length} tasks abertas.`);
               return;
             }
 
-            console.log(`Encontrou issue: ${nextIssue.title}`);
+            console.log("Todas as tasks concluídas.");
 
-            // Remove label locked
-            const updatedLabels = nextIssue.labels
+            // Procura issue principal da sprint
+            const sprintIssue = issues.data.find(issue =>
+              issue.title.includes(`[${currentUS}]`) &&
+              !issue.title.includes('[T')
+            );
+
+            if (!sprintIssue) {
+              console.log("Issue principal não encontrada.");
+              return;
+            }
+
+            // Fecha sprint automaticamente
+            if (sprintIssue.state !== "closed") {
+
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: sprintIssue.number,
+                state: "closed"
+              });
+
+              console.log(`${currentUS} fechada automaticamente.`);
+            }
+
+            // Próxima sprint
+            const nextNumber = parseInt(usNumber, 10) + 1;
+            const nextUS = `US${String(nextNumber).padStart(2, '0')}`;
+
+            console.log(`Liberando ${nextUS}`);
+
+            // Busca próxima sprint
+            const nextSprint = issues.data.find(issue =>
+              issue.title.includes(`[${nextUS}]`) &&
+              !issue.title.includes('[T')
+            );
+
+            if (!nextSprint) {
+              console.log("Próxima sprint não encontrada.");
+              return;
+            }
+
+            // Remove locked
+            const updatedLabels = nextSprint.labels
               .map(label => typeof label === 'string' ? label : label.name)
               .filter(name => name !== 'locked');
 
-            // Adiciona active se não existir
+            // Adiciona active
             if (!updatedLabels.includes('active')) {
               updatedLabels.push('active');
             }
 
-            // Atualiza issue
+            // Abre próxima sprint
             await github.rest.issues.update({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: nextIssue.number,
+              issue_number: nextSprint.number,
               state: "open",
               labels: updatedLabels
             });
 
-            console.log(`${nextUS} desbloqueada com sucesso.`);
+            console.log(`${nextUS} desbloqueada.`);

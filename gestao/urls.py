@@ -21,4 +21,9 @@ urlpatterns = [
 
     # API ENDPOINTS
     path('api/', include(router.urls)),
+    
+    # CRUD DE SALAS 
+    path('sala/nova/', views.sala_criar, name='sala_criar'),
+    path('sala/<int:pk>/editar/', views.sala_editar, name='sala_editar'),
+    path('sala/<int:pk>/deletar/', views.sala_deletar, name='sala_deletar'),
 ]

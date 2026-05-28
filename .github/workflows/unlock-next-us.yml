@@ -86,7 +86,60 @@ jobs:
               state: "closed",
               labels: ["done"]
             });
-
+            
+            // Move para Sprint done no Projects v2
+            try {
+            
+              // Busca item do projeto
+              const itemsQuery = await github.graphql(`
+                query {
+                  repository(owner: "${context.repo.owner}", name: "${context.repo.repo}") {
+                    issue(number: ${sprintIssue.number}) {
+                      projectItems(first: 10) {
+                        nodes {
+                          id
+                        }
+                      }
+                    }
+                  }
+                }
+              `);
+            
+              const itemId =
+                itemsQuery.repository.issue.projectItems.nodes[0]?.id;
+            
+              if (!itemId) {
+                console.log("Item do projeto não encontrado.");
+                return;
+              }
+            
+              // ALTERE ESTES IDs
+              const projectId = "COLOQUE_PROJECT_ID";
+              const statusFieldId = "COLOQUE_STATUS_FIELD_ID";
+              const sprintDoneOptionId = "COLOQUE_OPTION_ID";
+            
+              await github.graphql(`
+                mutation {
+                  updateProjectV2ItemFieldValue(input: {
+                    projectId: "${projectId}"
+                    itemId: "${itemId}"
+                    fieldId: "${statusFieldId}"
+                    value: {
+                      singleSelectOptionId: "${sprintDoneOptionId}"
+                    }
+                  }) {
+                    projectV2Item {
+                      id
+                    }
+                  }
+                }
+              `);
+            
+              console.log("Movido para Sprint done.");
+            
+            } catch (error) {
+              console.log(error);
+            }
             console.log(`${currentUS} finalizada.`);
 
             // Próxima sprint

@@ -13,23 +13,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Auto manage sprints
+      - name: Manage sprint flow
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
+
             const closedIssue = context.payload.issue;
             const title = closedIssue.title;
 
             console.log(`Issue fechada: ${title}`);
 
-            // Só reage a TASKS
-            if (!title.includes('[T')) {
-              console.log("Não é task.");
-              return;
-            }
-
-            // Detecta US
+            // Detecta USXX
             const match = title.match(/US(\d+)/);
 
             if (!match) {
@@ -40,9 +35,9 @@ jobs:
             const usNumber = match[1];
             const currentUS = `US${usNumber}`;
 
-            console.log(`Sprint atual: ${currentUS}`);
+            console.log(`Sprint detectada: ${currentUS}`);
 
-            // Lista todas as issues
+            // Busca todas as issues
             const issues = await github.rest.issues.listForRepo({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -50,21 +45,24 @@ jobs:
               per_page: 100
             });
 
-            // Busca tasks da sprint atual
+            // Detecta apenas TASKS reais
+            // Exemplo: US02-FE-T05
             const sprintTasks = issues.data.filter(issue =>
-              issue.title.includes(currentUS) &&
-              issue.title.includes('[T')
+              issue.title.startsWith(`${currentUS}-`)
             );
 
             console.log(`Tasks encontradas: ${sprintTasks.length}`);
 
-            // Verifica tasks abertas
+            // Tasks ainda abertas
             const openTasks = sprintTasks.filter(issue =>
-              issue.state === 'open'
+              issue.state === "open"
             );
 
+            console.log(`Tasks abertas: ${openTasks.length}`);
+
+            // Se ainda existem abertas, para
             if (openTasks.length > 0) {
-              console.log(`Ainda existem ${openTasks.length} tasks abertas.`);
+              console.log("Sprint ainda não terminou.");
               return;
             }
 
@@ -72,8 +70,7 @@ jobs:
 
             // Busca sprint principal
             const sprintIssue = issues.data.find(issue =>
-              issue.title.includes(currentUS) &&
-              !issue.title.includes('[T')
+              issue.title.startsWith(`${currentUS} -`)
             );
 
             if (!sprintIssue) {
@@ -81,20 +78,13 @@ jobs:
               return;
             }
 
-            // Remove active da sprint atual
-            const currentLabels = sprintIssue.labels
-              .map(label => typeof label === 'string' ? label : label.name)
-              .filter(name => name !== 'active');
-
-            currentLabels.push('done');
-
             // Fecha sprint atual
             await github.rest.issues.update({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: sprintIssue.number,
               state: "closed",
-              labels: currentLabels
+              labels: ["done"]
             });
 
             console.log(`${currentUS} finalizada.`);
@@ -105,17 +95,14 @@ jobs:
 
             console.log(`Liberando ${nextUS}`);
 
-            // Busca issues da próxima sprint
+            // Busca tudo da próxima sprint
             const nextIssues = issues.data.filter(issue =>
-              issue.title.includes(nextUS)
+              issue.title.startsWith(nextUS)
             );
 
-            if (nextIssues.length === 0) {
-              console.log("Próxima sprint não encontrada.");
-              return;
-            }
+            console.log(`Issues encontradas: ${nextIssues.length}`);
 
-            // Libera sprint + subtasks
+            // Libera sprint + tasks
             for (const issue of nextIssues) {
 
               console.log(`Liberando: ${issue.title}`);
@@ -140,4 +127,4 @@ jobs:
               });
             }
 
-            console.log(`${nextUS} liberada com subtasks.`);
+            console.log(`${nextUS} liberada com sucesso.`);

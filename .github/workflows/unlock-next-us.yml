@@ -47,7 +47,7 @@ jobs:
 
             // Procura próxima sprint principal
             const nextIssue = issues.data.find(issue =>
-              issue.title.includes(`[${nextUS}]`) &&
+              issue.title.includes(nextUS) &&
               !issue.title.includes('[T')
             );
 

@@ -1,0 +1,130 @@
+name: Sprint Automation
+
+permissions:
+  issues: write
+
+on:
+  issues:
+    types:
+      - closed
+
+jobs:
+  manage-sprints:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Manage sprint flow
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+
+            const closedIssue = context.payload.issue;
+            const title = closedIssue.title;
+
+            console.log(`Issue fechada: ${title}`);
+
+            // Detecta USXX
+            const match = title.match(/US(\d+)/);
+
+            if (!match) {
+              console.log("US não encontrada.");
+              return;
+            }
+
+            const usNumber = match[1];
+            const currentUS = `US${usNumber}`;
+
+            console.log(`Sprint detectada: ${currentUS}`);
+
+            // Busca todas as issues
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "all",
+              per_page: 100
+            });
+
+            // Detecta apenas TASKS reais
+            // Exemplo: US02-FE-T05
+            const sprintTasks = issues.data.filter(issue =>
+              issue.title.startsWith(`${currentUS}-`)
+            );
+
+            console.log(`Tasks encontradas: ${sprintTasks.length}`);
+
+            // Tasks ainda abertas
+            const openTasks = sprintTasks.filter(issue =>
+              issue.state === "open"
+            );
+
+            console.log(`Tasks abertas: ${openTasks.length}`);
+
+            // Se ainda existem abertas, para
+            if (openTasks.length > 0) {
+              console.log("Sprint ainda não terminou.");
+              return;
+            }
+
+            console.log("Todas as tasks finalizadas.");
+
+            // Busca sprint principal
+            const sprintIssue = issues.data.find(issue =>
+              issue.title.startsWith(`${currentUS} -`)
+            );
+
+            if (!sprintIssue) {
+              console.log("Sprint principal não encontrada.");
+              return;
+            }
+
+            // Fecha sprint atual
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: sprintIssue.number,
+              state: "closed",
+              labels: ["done"]
+            });
+
+            console.log(`${currentUS} finalizada.`);
+
+            // Próxima sprint
+            const nextNumber = parseInt(usNumber, 10) + 1;
+            const nextUS = `US${String(nextNumber).padStart(2, '0')}`;
+
+            console.log(`Liberando ${nextUS}`);
+
+            // Busca tudo da próxima sprint
+            const nextIssues = issues.data.filter(issue =>
+              issue.title.startsWith(nextUS)
+            );
+
+            console.log(`Issues encontradas: ${nextIssues.length}`);
+
+            // Libera sprint + tasks
+            for (const issue of nextIssues) {
+
+              console.log(`Liberando: ${issue.title}`);
+
+              const updatedLabels = issue.labels
+                .map(label => typeof label === 'string' ? label : label.name)
+                .filter(name =>
+                  name !== 'locked' &&
+                  name !== 'done'
+                );
+
+              if (!updatedLabels.includes('active')) {
+                updatedLabels.push('active');
+              }
+
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: "open",
+                labels: updatedLabels
+              });
+            }
+
+            console.log(`${nextUS} liberada com sucesso.`);

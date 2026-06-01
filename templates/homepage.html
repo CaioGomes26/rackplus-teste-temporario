@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | RACK+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="text-center mb-4">
+        <h1 class="fw-bold h2 text-dark">Salas</h1>
+    </div>
+
+    <div class="row justify-content-center mb-5">
+        <form method="GET" action="." class="col-12 col-md-8 col-lg-6">
+            <div class="input-group bg-white rounded-pill shadow-sm overflow-hidden p-1 border">
+                <span class="input-group-text bg-transparent border-0 ps-3">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text" name="q" value="{{ q|default:'' }}" 
+                    class="form-control border-0 shadow-none" placeholder="BUSCAR SALA...">
+            </div>
+        </form>
+        <div class="d-flex gap-3">
+            <a href="{% url 'gestao:sala_criar' %}" class="btn btn-outline-primary mt-3 rounded-pill px-4 py-2 fw-bold border-2 transition-hover">
+                <i class="bi bi-plus-circle-fill me-2"></i>Adicionar Sala
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 px-3">
+        {% for sala in salas %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="position-relative h-100">
+            
+                <div class="position-absolute top-0 end-0 p-2 d-flex gap-1" style="z-index: 20;">
+                    <a href="{% url 'gestao:sala_editar' sala.pk %}" class="btn btn-sm btn-white shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; background: white; border: 1px solid #eee; "title="Editar">
+                        <i class="bi bi-pencil-fill text-primary"></i>
+                    </a>
+                    <a href="{% url 'gestao:sala_deletar' sala.pk %}" class="btn btn-sm btn-white shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; background: white; border: 1px solid #eee;" title="Deletar">
+                        <i class="bi bi-trash-fill text-danger"></i>
+                    </a>
+                </div>
+
+                <a href="#" class="card text-decoration-none shadow-sm border-0 rounded-4 overflow-hidden h-100 transition-hover d-block" data-bs-toggle="modal" data-bs-target="#devModal">
+                    <div class="position-relative">
+                        <img src="{% static 'img/icon-sala.png' %}" class="w-100" style="height: 160px; object-fit: cover;">
+                        
+                       <div class="position-absolute bottom-0 start-0 end-0 p-3 text-white" style="background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <span class="fw-bold" style="letter-spacing: 1px; font-size: 1rem;">
+                                    {{ sala.nome }}
+                                </span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 mt-1 text-light"
+                                style="font-size: 0.85rem; opacity: 0.9;">
+                                <i class="bi bi-geo-alt-fill text-light"></i>
+                                <span>{{ sala.localizacao }}</span>
+                            </div>
+                            <span class="indicador-status bg-secondary opacity-75 shadow-sm position-absolute bottom-0 end-0 m-3"></span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="p-5 border rounded-4 bg-light shadow-sm" style="border-style: dashed !important;">
+                {% if request.GET.q %}
+                    <i class="bi bi-building-exclamation text-muted mb-3 d-block" style="font-size: 3rem; opacity: 0.5;"></i>
+                    <h5 class="fw-bold text-dark">Nenhuma sala encontrada</h5>
+                    <p class="text-muted">Não encontramos resultados para "<strong>{{ request.GET.q }}</strong>".</p>
+                    <a href="{% url 'gestao:home' %}" class="btn btn-sm btn-outline-primary rounded-pill px-4">Limpar busca</a>
+                {% else %}
+                    <img src="{% static 'img/logo.png' %}" alt="Sem Salas" style="width: 80px; opacity: 0.5;">
+                    <h5 class="fw-bold text-dark mt-3">O SISTEMA ESTÁ VAZIO</h5>
+                    <p class="text-muted mb-0">Comece adicionando sua primeira sala de servidores.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<style>
+    .transition-hover {
+        transition: transform 0.2s ease-in-out;
+    }
+    .transition-hover:hover {
+        transform: scale(1.02);
+    }
+
+    /* Estilo base para as bolinhas de status */
+    .indicador-status {
+        display: block;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid rgba(255,255,255,0.8);
+    }
+</style>
+{% endblock %}
+

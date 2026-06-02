@@ -18,3 +18,16 @@ class Sala(models.Model):
     ]
     def __str__(self):
         return self.nome
+
+class Rack(models.Model):
+    nome = models.CharField(max_length=50)
+    sala = models.ForeignKey(Sala, on_delete=models.CASCADE, related_name='racks')
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['nome']
+        verbose_name = 'Rack'
+        verbose_name_plural = 'Racks'
+
+    def __str__(self):
+        return f'{self.nome} - {self.sala.nome}'

@@ -6,10 +6,10 @@ Este diretório centraliza toda a documentação estratégica, técnica e de des
 
 | # | Sigla | Arquivo | Descrição |
 |---|-------|---------|-----------|
-| 01 | `DOC` | [Guia de Governança](./DOC_guia-de-governanca-e-padronizacao_v01.docx) | Padrões de Git Flow, Commits, Siglas e Nomenclatura |
-| 02 | `DOC` | [Cronograma de Sprints](./DOC_cronograma-sprints_v01.docx) | Planejamento temporal das entregas (Maio/Junho) |
+| 01 | `DOC` | [Guia de Governança](./DOC_guia-de-governanca-e-padronizacao_v02.docx) | Padrões de Git Flow, Commits, Siglas e Nomenclatura |
+| 02 | `DOC` | [Cronograma de Sprints](./DOC_cronograma-sprints_v02.docx) | Planejamento temporal das entregas (Maio/Junho) |
 | 03 | `DOC` | [Backlog Refinado](./DOC_backlog-refinado_v01.docx) | Histórias de Usuário (Stories) detalhadas do MVP |
-| 04 | `DOC` | [Backlog de Tasks](./DOC_tasks_v01.docx) | Quebra técnica de tarefas por História de Usuário |
+| 04 | `DOC` | [Backlog de Tasks](./DOC_tasks_v04.docx) | Quebra técnica de tarefas por História de Usuário |
 
 ## Arquitetura e Design
 

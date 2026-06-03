@@ -39,3 +39,19 @@ class RackSerializer(serializers.ModelSerializer):
     class Meta:
         model = Rack
         fields = ['id', 'nome', 'sala', 'localizacao_sala', 'criado_em']
+
+    def validate(self, attrs):
+        nome = attrs.get('nome', getattr(self.instance, 'nome', None))
+        sala = attrs.get('sala', getattr(self.instance, 'sala', None))
+
+        queryset = Rack.objects.filter(nome=nome, sala=sala)
+
+        if self.instance:
+            queryset = queryset.exclude(pk=self.instance.pk)
+
+        if queryset.exists():
+            raise serializers.ValidationError(
+                'Já existe um rack com este nome nesta sala.'
+            )
+
+        return attrs

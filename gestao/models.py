@@ -1,5 +1,6 @@
 from django.db import models
 
+
 class Sala(models.Model):
     nome = models.CharField(max_length=50)
     localizacao = models.CharField(max_length=100)
@@ -9,15 +10,17 @@ class Sala(models.Model):
         ordering = ['nome']
         verbose_name = 'Sala'
         verbose_name_plural = 'Salas'
-        
+
         constraints = [
             models.UniqueConstraint(
-            fields=['nome', 'localizacao'],
-            name='unique_sala_localizacao'
-        )
-    ]
+                fields=['nome', 'localizacao'],
+                name='unique_sala_localizacao'
+            )
+        ]
+
     def __str__(self):
         return self.nome
+
 
 class Rack(models.Model):
     nome = models.CharField(max_length=50)
@@ -28,6 +31,13 @@ class Rack(models.Model):
         ordering = ['nome']
         verbose_name = 'Rack'
         verbose_name_plural = 'Racks'
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['nome', 'sala'],
+                name='unique_rack_sala'
+            )
+        ]
 
     def __str__(self):
         return f'{self.nome} - {self.sala.nome}'

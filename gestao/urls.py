@@ -1,15 +1,17 @@
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.contrib.auth import views as auth_views
 from gestao import views
 from rest_framework.routers import DefaultRouter
-from .api_views import  SalaViewSet
-
+from .api_views import  SalaViewSet, RackViewSet
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 app_name = 'gestao'
 
 # Configuração do Router para a API
 router = DefaultRouter()
+router.trailing_slash = r'/?'
 router.register(r'salas', SalaViewSet)
+router.register(r'racks', RackViewSet)
 
 urlpatterns = [
     # Home
@@ -26,4 +28,7 @@ urlpatterns = [
     path('sala/nova/', views.sala_criar, name='sala_criar'),
     path('sala/<int:pk>/editar/', views.sala_editar, name='sala_editar'),
     path('sala/<int:pk>/deletar/', views.sala_deletar, name='sala_deletar'),
+
+    re_path(r'^api/token/?$', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    re_path(r'^api/token/refresh/?$', TokenRefreshView.as_view(), name='token_refresh'),
 ]

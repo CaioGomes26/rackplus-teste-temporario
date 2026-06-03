@@ -1,23 +1,41 @@
 from rest_framework import serializers
-from .models import Sala
+from .models import Sala, Rack
+
+
+class RackSimplificadoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Rack
+        fields = ['id', 'nome']
 
 
 class SalaSerializer(serializers.ModelSerializer):
 
+    racks = RackSimplificadoSerializer(many=True, read_only=True)
+
     class Meta:
         model = Sala
-        fields = ['id', 'nome', 'localizacao', 'criado_em']
+        fields = ['id', 'nome', 'localizacao', 'racks', 'criado_em']
 
-    def validate(self, data):
-        nome = data.get('nome')
-        localizacao = data.get('localizacao')
+    def validate(self, attrs):
+        nome = attrs.get('nome', getattr(self.instance, 'nome', None))
+        localizacao = attrs.get('localizacao', getattr(self.instance, 'localizacao', None))
 
-        if Sala.objects.filter(
-            nome=nome,
-            localizacao=localizacao
-        ).exists():
+        queryset = Sala.objects.filter(nome=nome, localizacao=localizacao)
+
+        if self.instance:
+            queryset = queryset.exclude(pk=self.instance.pk)
+
+        if queryset.exists():
             raise serializers.ValidationError(
                 'Já existe uma sala com este nome nesta localização.'
             )
 
-        return data
+        return attrs
+
+
+class RackSerializer(serializers.ModelSerializer):
+    localizacao_sala = serializers.CharField(source='sala.localizacao', read_only=True)
+
+    class Meta:
+        model = Rack
+        fields = ['id', 'nome', 'sala', 'localizacao_sala', 'criado_em']

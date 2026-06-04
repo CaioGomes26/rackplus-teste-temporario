@@ -1,5 +1,5 @@
 from django import forms
-from .models import Sala
+from .models import Sala, Rack
 
 class BaseStyledForm(forms.ModelForm):
     base_class = 'form-control rounded-pill px-4'
@@ -18,6 +18,15 @@ class SalaForm(BaseStyledForm):
         widgets = {
             'nome': forms.TextInput(attrs={'placeholder': 'Ex: CPD Principal'}),
             'localizacao': forms.TextInput(attrs={'placeholder': 'Ex: Bloco A, Sala 202'}),
+        }
+
+class RackForm(BaseStyledForm):
+    class Meta:
+        model = Rack
+        fields = ['nome', 'sala']
+        labels = {'nome': 'Identificação do Rack', 'sala': 'Sala de Destino'}
+        widgets = {
+            'nome': forms.TextInput(attrs={'placeholder': 'Ex: Rack-01'}),
         }
         
         

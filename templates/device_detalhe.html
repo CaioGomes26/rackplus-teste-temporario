@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dispositivo: {{ device.serial_id }} | RACK+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <a href="{% if device.rack %}{% url 'gestao:rack_detalhe' device.rack.pk %}{% else %}{% url 'gestao:dispositivos_descobertos' %}{% endif %}" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div>
+                <h1 class="fw-bold h2 text-dark mb-0">{{ device.serial_id }}</h1>
+                <small class="text-muted d-flex align-items-center gap-1">
+                    {% if device.rack %}
+                        <i class="bi bi-building"></i> {{ device.rack.sala.nome }} / {{ device.rack.nome }}
+                    {% else %}
+                        <i class="bi bi-exclamation-circle-fill text-warning"></i> Não vinculado a um Rack
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+        <div>
+            <a href="{% url 'gestao:device_arquivar' device.pk %}" class="btn btn-outline-warning rounded-pill px-4 fw-bold">
+                <i class="bi bi-archive-fill me-1"></i> Arquivar Máquina
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Hardware Info Card -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100" style="background: white;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark border-bottom pb-3 mb-3">
+                        <i class="bi bi-hdd-network text-primary me-2"></i>Especificações de Hardware
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="text-muted small">Sistema Operacional</div>
+                            <div class="fw-bold text-dark fs-6">{{ device.sistema_operacional|default:"Não Identificado" }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">Processador</div>
+                            <div class="fw-bold text-dark fs-6">{{ device.processador }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">Memória RAM</div>
+                            <div class="fw-bold text-dark fs-6">{{ device.ram_total_gb }} GB</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">Capacidade de Disco</div>
+                            <div class="fw-bold text-dark fs-6">{{ device.armazenamento_total_gb }} GB</div>
+                        </div>
+                        <div class="col-12 border-top pt-3 mt-3">
+                            <div class="text-muted small">Descoberto em</div>
+                            <div class="fw-medium text-dark">{{ device.criado_em|date:"d/m/Y H:i:s" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Telemetry snapshot card -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100" style="background: white;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark border-bottom pb-3 mb-3">
+                        <i class="bi bi-activity text-success me-2"></i>Status e Telemetria Atual
+                    </h5>
+                    {% if telemetria %}
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="text-muted small mb-1">Status de Conexão</div>
+                                {% if telemetria.status_conexao == 'conectado' or telemetria.status_conexao == 'carregando' %}
+                                    <span class="badge bg-success rounded-pill px-3 py-2 fs-6">Online</span>
+                                {% elif telemetria.status_conexao == 'bateria' %}
+                                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fs-6">Na Bateria</span>
+                                {% else %}
+                                    <span class="badge bg-danger rounded-pill px-3 py-2 fs-6">Problema</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted small mb-1">Nível de Bateria</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <h4 class="fw-bold mb-0 text-dark">{{ telemetria.bateria_pct }}%</h4>
+                                    <div class="progress flex-grow-1" style="height: 10px;">
+                                        <div class="progress-bar {% if telemetria.bateria_pct < 20 %}bg-danger{% elif telemetria.bateria_pct < 50 %}bg-warning{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ telemetria.bateria_pct }}%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 border-top pt-3 mt-3">
+                                <div class="text-muted small mb-2">Uso de Armazenamento</div>
+                                <div class="d-flex justify-content-between text-dark small mb-1">
+                                    <span>Usado: <strong>{{ telemetria.armazenamento_usado_gb }} GB</strong></span>
+                                    <span>Total: <strong>{{ device.armazenamento_total_gb }} GB</strong></span>
+                                </div>
+                                <div class="progress" style="height: 12px;">
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: {{ uso_pct }}%;" aria-valuenow="{{ uso_pct }}" aria-valuemin="0" aria-valuemax="100">
+                                        {{ uso_pct }}%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 border-top pt-3 mt-3">
+                                <div class="text-muted small">Última Atualização</div>
+                                <div class="fw-medium text-dark">{{ telemetria.ultimo_log|date:"d/m/Y H:i:s" }}</div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-cloud-slash text-muted mb-2 d-block" style="font-size: 3rem; opacity: 0.5;"></i>
+                            <h6 class="text-dark fw-bold mb-0">Nenhuma telemetria recebida</h6>
+                            <p class="text-muted small mb-0">Aguardando o primeiro envio de dados do agente.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: white;">
+        <div class="card-body p-4">
+            <h5 class="fw-bold text-dark border-bottom pb-3 mb-3">
+                <i class="bi bi-clock-history text-secondary me-2"></i>Histórico Recente de Telemetria (Últimos 10 logs)
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Data/Hora de Registro</th>
+                            <th>Status de Conexão</th>
+                            <th>Bateria</th>
+                            <th>Armazenamento Usado (GB)</th>
+                            <th>Uso de Armazenamento (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td class="fw-medium">{{ log.registrado_em|date:"d/m/Y H:i:s" }}</td>
+                            <td>
+                                {% if log.status_conexao == 'conectado' or log.status_conexao == 'carregando' %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3">Online</span>
+                                {% elif log.status_conexao == 'bateria' %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3">Na Bateria</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3">Problema</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-bold small">{{ log.bateria_pct }}%</span>
+                                    <div class="progress" style="width: 60px; height: 6px;">
+                                        <div class="progress-bar {% if log.bateria_pct < 20 %}bg-danger{% elif log.bateria_pct < 50 %}bg-warning{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ log.bateria_pct }}%;"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ log.armazenamento_usado_gb }} GB</td>
+                            <td>
+                                {% widthratio log.armazenamento_usado_gb device.armazenamento_total_gb 100 as pct %}
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-semibold">{{ pct }}%</span>
+                                    <div class="progress" style="width: 80px; height: 8px;">
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: {{ pct }}%;"></div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                <i class="bi bi-database-exclamation d-block mb-2 fs-4" style="opacity: 0.5;"></i>
+                                Nenhum log registrado no histórico deste dispositivo.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .shadow-inner {
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    }
+</style>
+{% endblock %}

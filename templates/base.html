@@ -37,9 +37,16 @@
         </header>
 
         <nav class="d-none d-md-flex flex-column align-items-center vh-100 position-fixed top-0 start-0 barra-lateral-desktop py-3 shadow">
-            <a href="{% url 'gestao:home' %}"><img src="{% static 'img/logo.png' %}" class="icone-nav mb-5"></a>
-            <a href="#" data-bs-toggle="modal" data-bs-target="#devModal"><img src="{% static 'img/icon-dashboard.png' %}" class="icone-nav my-2"></a>
-            <a href="#" data-bs-toggle="modal" data-bs-target="#devModal"><img src="{% static 'img/icon-logs.png' %}" class="icone-nav my-2"></a>
+            <a href="{% url 'gestao:home' %}" title="Salas"><img src="{% static 'img/logo.png' %}" class="icone-nav mb-5"></a>
+            <a href="{% url 'gestao:dispositivos_descobertos' %}" class="position-relative my-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="background: white; padding: 2px;" title="Dispositivos Descobertos">
+                <img src="{% static 'img/icon-dashboard.png' %}" class="icone-nav">
+                {% if descobertos_count > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; z-index: 10;">
+                        {{ descobertos_count }}
+                    </span>
+                {% endif %}
+            </a>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#devModal" title="Logs de Telemetria"><img src="{% static 'img/icon-logs.png' %}" class="icone-nav my-2"></a>
         </nav>
 
         <nav class="d-md-none d-flex justify-content-between align-items-center bg-white shadow-sm p-3 sticky-top">
@@ -67,9 +74,16 @@
         <div class="offcanvas offcanvas-start d-md-none" tabindex="-1" id="menuMobile">
             <div class="offcanvas-header"><button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button></div>
             <div class="offcanvas-body d-flex flex-column align-items-center">
-                <a href="{% url 'gestao:home' %}" class="mb-4"><img src="{% static 'img/icon-home.png' %}" class="icone-nav"></a>
-                <a href="#" data-bs-toggle="modal" data-bs-target="#devModal" class="mb-4"><img src="{% static 'img/icon-dashboard.png' %}" class="icone-nav"></a>
-                <a href="#" data-bs-toggle="modal" data-bs-target="#devModal" class="mb-4"><img src="{% static 'img/icon-logs.png' %}" class="icone-nav"></a>
+                <a href="{% url 'gestao:home' %}" class="mb-4" title="Salas"><img src="{% static 'img/icon-home.png' %}" class="icone-nav"></a>
+                <a href="{% url 'gestao:dispositivos_descobertos' %}" class="position-relative mb-4 shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="background: white; padding: 2px;" title="Dispositivos Descobertos">
+                    <img src="{% static 'img/icon-dashboard.png' %}" class="icone-nav">
+                    {% if descobertos_count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; z-index: 10;">
+                            {{ descobertos_count }}
+                        </span>
+                    {% endif %}
+                </a>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#devModal" class="mb-4" title="Logs de Telemetria"><img src="{% static 'img/icon-logs.png' %}" class="icone-nav"></a>
             </div>
         </div>
     <div class="modal fade" id="devModal" tabindex="-1" aria-labelledby="devModalLabel" aria-hidden="true">

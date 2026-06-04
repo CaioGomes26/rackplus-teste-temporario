@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sala: {{ sala.nome }} | RACK+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="{% url 'gestao:home' %}" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h1 class="fw-bold h2 text-dark mb-0">{{ sala.nome }}</h1>
+            <small class="text-muted d-flex align-items-center gap-1">
+                <i class="bi bi-geo-alt-fill"></i> {{ sala.localizacao }}
+            </small>
+        </div>
+    </div>
+
+    <div class="row justify-content-center mb-5">
+        <form method="GET" action="." class="col-12 col-md-8 col-lg-6">
+            <div class="input-group bg-white rounded-pill shadow-sm overflow-hidden p-1 border">
+                <span class="input-group-text bg-transparent border-0 ps-3">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text" name="q" value="{{ request.GET.q|default:'' }}" 
+                    class="form-control border-0 shadow-none" placeholder="BUSCAR RACK...">
+            </div>
+        </form>
+        <div class="d-flex gap-3">
+            <a href="{% url 'gestao:rack_criar' %}?sala={{ sala.pk }}" class="btn btn-outline-primary mt-3 rounded-pill px-4 py-2 fw-bold border-2 transition-hover">
+                <i class="bi bi-plus-circle-fill me-2"></i>Adicionar Rack
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 px-3">
+        {% for rack in racks %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="position-relative h-100">
+            
+                <div class="position-absolute top-0 end-0 p-2 d-flex gap-1" style="z-index: 20;">
+                    <a href="{% url 'gestao:rack_editar' rack.pk %}" class="btn btn-sm btn-white shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; background: white; border: 1px solid #eee;" title="Editar">
+                        <i class="bi bi-pencil-fill text-primary"></i>
+                    </a>
+                    <a href="{% url 'gestao:rack_deletar' rack.pk %}" class="btn btn-sm btn-white shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; background: white; border: 1px solid #eee;" title="Deletar">
+                        <i class="bi bi-trash-fill text-danger"></i>
+                    </a>
+                </div>
+
+                <a href="{% url 'gestao:rack_detalhe' rack.pk %}" class="card text-decoration-none shadow-sm border-0 rounded-4 overflow-hidden h-100 transition-hover d-block" style="background: white;">
+                    <div class="p-4 text-center">
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-3 shadow-inner" style="width: 70px; height: 70px;">
+                            <i class="bi bi-hdd-rack text-primary fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-1">{{ rack.nome }}</h5>
+                        <p class="text-muted small mb-0">{{ rack.devices.count }} Dispositivos vinculados</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="p-5 border rounded-4 bg-light shadow-sm" style="border-style: dashed !important;">
+                {% if request.GET.q %}
+                    <i class="bi bi-exclamation-circle text-muted mb-3 d-block" style="font-size: 3rem; opacity: 0.5;"></i>
+                    <h5 class="fw-bold text-dark">Nenhum rack encontrado</h5>
+                    <p class="text-muted">Não encontramos resultados para "<strong>{{ request.GET.q }}</strong>".</p>
+                    <a href="{% url 'gestao:sala_detalhe' sala.pk %}" class="btn btn-sm btn-outline-primary rounded-pill px-4">Limpar busca</a>
+                {% else %}
+                    <i class="bi bi-hdd-rack text-muted mb-3 d-block" style="font-size: 3.5rem; opacity: 0.5;"></i>
+                    <h5 class="fw-bold text-dark">Esta sala não possui racks</h5>
+                    <p class="text-muted mb-0">Adicione seu primeiro rack de servidores para começar a vincular dispositivos.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<style>
+    .transition-hover {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .transition-hover:hover {
+        transform: scale(1.02);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,0.15) !important;
+    }
+    .shadow-inner {
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    }
+</style>
+{% endblock %}

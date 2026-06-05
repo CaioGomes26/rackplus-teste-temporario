@@ -101,3 +101,18 @@ def sala_deletar(request, pk):
         sala.delete()
         return redirect('gestao:home')
     return render(request, 'form/confirmar_exclusao.html', {'objeto': sala, 'tipo': 'Sala', 'titulo': f'Excluir {sala.nome}'})
+
+
+@login_required
+def sala_detalhe(request, pk):
+    sala = get_object_or_404(Sala, pk=pk)
+    search = request.GET.get('search', '').strip()
+    racks = sala.racks.all()
+    if search:
+        racks = racks.filter(nome__icontains=search)
+
+    context = {
+        'sala': sala,
+        'racks': racks,
+    }
+    return render(request, 'sala_detalhe.html', context)

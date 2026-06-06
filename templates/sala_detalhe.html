@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Racks | {{ sala.nome }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex align-items-center mb-4">
+        <a href="{% url 'gestao:home' %}" class="btn btn-light rounded-circle shadow-sm me-3 border-0">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h1 class="fw-bold h4 mb-0 text-dark">{{ sala.nome }}</h1>
+            <p class="text-muted mb-0 small">
+                <i class="bi bi-geo-alt"></i> {{ sala.localizacao }}
+            </p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center mb-5">
+        <form method="GET" action="." class="col-12 col-md-8 col-lg-6">
+            <div class="input-group bg-white rounded-pill shadow-sm overflow-hidden p-1 border">
+                <span class="input-group-text bg-transparent border-0 ps-3">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text" name="search" value="{{ request.GET.search|default:'' }}" 
+                    class="form-control border-0 shadow-none" placeholder="BUSCAR RACK NESTA SALA...">
+            </div>
+        </form>
+        <div class="d-flex gap-3">
+            <a href="#" class="btn btn-outline-primary mt-3 px-4 py-2 fw-bold border-2 transition-hover">
+                <i class="bi bi-plus-circle-fill me-2"></i>Adicionar Rack
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 g-lg-4 px-2">
+    {% for rack in racks %}
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <div class="position-relative h-100">
+                
+                <div class="position-absolute top-0 end-0 p-1 d-flex flex-column gap-1" style="z-index: 10;">
+                    <a href="#" class="btn btn-sm btn-white shadow-sm rounded-circle d-flex align-items-center justify-content-center border" style="width: 30px; height: 30px; background: white;">
+                        <i class="bi bi-pencil-fill text-primary" style="font-size: 0.75rem;"></i>
+                    </a>
+                    <a href="#" class="btn btn-sm btn-white shadow-sm rounded-circle d-flex align-items-center justify-content-center border" style="width: 30px; height: 30px; background: white;">
+                        <i class="bi bi-trash-fill text-danger" style="font-size: 0.75rem;"></i>
+                    </a>
+                </div>
+
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden h-100 transition-hover bg-white">
+                    <div class="position-relative d-flex justify-content-center align-items-center p-3" 
+                         style="height: 140px; background: linear-gradient(180deg, #0046CB 0%, #75C6F0 100%);">
+                        
+                        <img src="{% static 'img/icon-rackpreto.png' %}" alt="Rack" 
+                             style="max-width: 80%; max-height: 80%; object-fit: contain;">
+
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="indicador-status bg-secondary opacity-75 shadow-sm"></span>
+                        </div>
+                    </div>
+
+                    <div class="card-body py-2 px-1 text-center bg-white border-top">
+                        <a href="#" class="stretched-link text-decoration-none">
+                            <h6 class="fw-bold text-dark mb-0 small text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                                {{ rack.nome }}
+                            </h6>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="p-5 border rounded-4 bg-light shadow-sm" style="border-style: dashed !important;">
+                
+                {% if request.GET.search %}
+                    <i class="bi bi-search text-muted mb-3 d-block" style="font-size: 3rem; opacity: 0.5;"></i>
+                    <h5 class="fw-bold text-dark">Nenhum rack encontrado</h5>
+                    <p class="text-muted">Não encontramos resultados para "<strong>{{ request.GET.search }}</strong>".</p>
+                    <a href="{% url 'gestao:sala_detalhe' sala.pk %}" class="btn btn-sm btn-outline-primary rounded-pill px-4">
+                        Limpar busca
+                    </a>
+                {% else %}
+                    <img src="{% static 'img/logo.png' %}" alt="Sem Racks" style="width: 80px; opacity: 0.5;">
+                    <h5 class="fw-bold text-dark mt-3">SALA VAZIA</h5>
+                    <p class="text-muted mb-0 fw-medium">
+                        Ainda não há racks cadastrados nesta sala.
+                    </p>
+                    <small class="text-muted">Os novos racks aparecerão aqui assim que forem adicionados.</small>
+                {% endif %}
+
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+</div>
+
+<style>
+    .indicador-status {
+        display: block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid white;
+    }
+
+    .transition-hover {
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .transition-hover:hover {
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}

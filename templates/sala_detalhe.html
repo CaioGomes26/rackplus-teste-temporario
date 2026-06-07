@@ -29,44 +29,40 @@
             </div>
         </form>
         <div class="d-flex gap-3">
-            <a href="#" class="btn btn-outline-primary mt-3 px-4 py-2 fw-bold border-2 transition-hover">
+            <a href="{% url 'gestao:rack_criar' %}?sala={{ sala.pk }}" class="btn btn-outline-primary mt-3 rounded-pill px-4 py-2 fw-bold border-2 transition-hover">
                 <i class="bi bi-plus-circle-fill me-2"></i>Adicionar Rack
             </a>
         </div>
     </div>
 
-    <div class="row g-3 g-lg-4 px-2">
+    <div class="row g-4 px-3">
     {% for rack in racks %}
-        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        <div class="col-6 col-md-4 col-lg-3">
             <div class="position-relative h-100">
-                
-                <div class="position-absolute top-0 end-0 p-1 d-flex flex-column gap-1" style="z-index: 10;">
-                    <a href="#" class="btn btn-sm btn-white shadow-sm rounded-circle d-flex align-items-center justify-content-center border" style="width: 30px; height: 30px; background: white;">
-                        <i class="bi bi-pencil-fill text-primary" style="font-size: 0.75rem;"></i>
+            
+                <div class="position-absolute top-0 end-0 p-2 d-flex gap-1" style="z-index: 20;">
+                    <a href="{% url 'gestao:rack_editar' rack.pk %}" class="btn btn-sm btn-white shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; background: white; border: 1px solid #eee; "title="Editar">
+                        <i class="bi bi-pencil-fill text-primary"></i>
                     </a>
-                    <a href="#" class="btn btn-sm btn-white shadow-sm rounded-circle d-flex align-items-center justify-content-center border" style="width: 30px; height: 30px; background: white;">
-                        <i class="bi bi-trash-fill text-danger" style="font-size: 0.75rem;"></i>
+                    <a href="{% url 'gestao:rack_deletar' rack.pk %}" class="btn btn-sm btn-white shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; background: white; border: 1px solid #eee;" title="Deletar">
+                        <i class="bi bi-trash-fill text-danger"></i>
                     </a>
                 </div>
 
                 <div class="card shadow-sm border-0 rounded-4 overflow-hidden h-100 transition-hover bg-white">
-                    <div class="position-relative d-flex justify-content-center align-items-center p-3" 
-                         style="height: 140px; background: linear-gradient(180deg, #0046CB 0%, #75C6F0 100%);">
-                        
-                        <img src="{% static 'img/icon-rackpreto.png' %}" alt="Rack" 
-                             style="max-width: 80%; max-height: 80%; object-fit: contain;">
-
-                        <div class="position-absolute top-0 start-0 m-2">
-                            <span class="indicador-status bg-secondary opacity-75 shadow-sm"></span>
+                    <div class="position-relative">
+                        <div class="d-flex justify-content-center align-items-center w-100" style="height: 160px; background: linear-gradient(180deg, #0046CB 0%, #75C6F0 100%);">
+                            <img src="{% static 'img/icon-rackpreto.png' %}" alt="Rack" style="max-width: 80%; max-height: 80%; object-fit: contain;">
                         </div>
-                    </div>
 
-                    <div class="card-body py-2 px-1 text-center bg-white border-top">
-                        <a href="#" class="stretched-link text-decoration-none">
-                            <h6 class="fw-bold text-dark mb-0 small text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">
-                                {{ rack.nome }}
-                            </h6>
-                        </a>
+                        <div class="position-absolute bottom-0 start-0 end-0 p-3 text-white" style="background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <span class="fw-bold" style="letter-spacing: 1px; font-size: 1rem;">
+                                    {{ rack.nome }}
+                                </span>
+                            </div>
+                            <span class="indicador-status bg-secondary opacity-75 shadow-sm position-absolute bottom-0 end-0 m-3"></span>
+                        </div>
                     </div>
                 </div>
             </div>

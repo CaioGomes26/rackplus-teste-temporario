@@ -30,6 +30,11 @@ urlpatterns = [
     path('sala/<int:pk>/editar/', views.sala_editar, name='sala_editar'),
     path('sala/<int:pk>/deletar/', views.sala_deletar, name='sala_deletar'),
 
+    # CRUD DE RACKS
+    path('rack/novo/', views.rack_criar, name='rack_criar'),
+    path('rack/<int:pk>/editar/', views.rack_editar, name='rack_editar'),
+    path('rack/<int:pk>/deletar/', views.rack_deletar, name='rack_deletar'),
+
     re_path(r'^api/token/?$', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     re_path(r'^api/token/refresh/?$', TokenRefreshView.as_view(), name='token_refresh'),
 ]

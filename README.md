@@ -171,11 +171,25 @@ python manage.py migrate
 
 ## 🔐 Autenticação JWT (API)
 
-A API utiliza autenticação via JWT. Para consumir qualquer endpoint é necessário obter um token primeiro.
+A API utiliza autenticação baseada em **JWT (JSON Web Token)** para proteger os endpoints.
+
+Antes de acessar qualquer recurso da API, o usuário deve obter um token de acesso através de suas credenciais.
+
+### Como funciona
+
+1. O usuário envia seu login e senha para o endpoint de autenticação.
+2. A API retorna dois tokens:
+   - **access token**: utilizado para autenticar as requisições.
+   - **refresh token**: utilizado para gerar um novo access token quando ele expirar.
+3. O access token deve ser enviado no cabeçalho de todas as requisições protegidas.
+
+---
 
 ### Obter token
 
-```
+**Requisição**
+
+```http
 POST /api/token/
 ```
 
@@ -186,7 +200,7 @@ POST /api/token/
 }
 ```
 
-Retorna:
+**Resposta**
 
 ```json
 {
@@ -195,15 +209,32 @@ Retorna:
 }
 ```
 
-### Usar o token nas requisições
+---
 
-```
+### Utilizar o token nas requisições
+
+Inclua o access token no cabeçalho Authorization:
+
+```http
 Authorization: Bearer eyJ...
 ```
 
-### Renovar o token
+Exemplo:
 
+```http
+GET /api/salas/
+Authorization: Bearer eyJ...
 ```
+
+---
+
+### Renovar token
+
+Quando o access token expirar, utilize o refresh token para obter um novo.
+
+**Requisição**
+
+```http
 POST /api/token/refresh/
 ```
 
@@ -213,23 +244,87 @@ POST /api/token/refresh/
 }
 ```
 
-> O access token expira em **30 minutos**. O refresh token expira em **7 dias** e é rotacionado a cada uso — o token antigo é automaticamente invalidado via blacklist.
+**Resposta**
 
+```json
+{
+  "access": "novo_token..."
+}
+```
+
+---
+
+### Expiração dos tokens
+
+| Token | Validade |
+|---------|---------|
+| Access Token | 30 minutos |
+| Refresh Token | 7 dias |
+
+>O refresh token é **rotacionado automaticamente** a cada utilização e o token anterior é invalidado através do mecanismo de blacklist, aumentando a segurança da aplicação.
 ---
 
 ## 🌐 API REST
 
 ### Endpoints disponíveis
 
+#### Autenticação
+
 | Método | Rota | Descrição |
 | :--- | :--- | :--- |
 | `POST` | `/api/token/` | Obter access e refresh token |
 | `POST` | `/api/token/refresh/` | Renovar access token |
+
+#### Salas
+
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
 | `GET` | `/api/salas/` | Listar todas as salas |
 | `POST` | `/api/salas/` | Criar uma sala |
 | `GET` | `/api/salas/<id>/` | Detalhe de uma sala |
 | `PUT` | `/api/salas/<id>/` | Atualizar uma sala |
+| `PATCH` | `/api/salas/<id>/` | Atualização parcial de uma sala |
 | `DELETE` | `/api/salas/<id>/` | Remover uma sala |
+
+#### Racks
+
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| `GET` | `/api/racks/` | Listar todos os racks |
+| `POST` | `/api/racks/` | Criar um rack |
+| `GET` | `/api/racks/<id>/` | Detalhe de um rack |
+| `PUT` | `/api/racks/<id>/` | Atualizar um rack |
+| `PATCH` | `/api/racks/<id>/` | Atualização parcial de um rack |
+| `DELETE` | `/api/racks/<id>/` | Remover um rack |
+
+### Salas com racks aninhados
+
+O endpoint `GET /api/salas/` retorna os racks associados a cada sala de forma aninhada.
+
+Exemplo de resposta:
+
+```json
+[
+  {
+    "id": 1,
+    "nome": "Laboratório 01",
+    "localizacao": "Bloco A",
+    "racks": [
+      {
+        "id": 1,
+        "nome": "Rack Principal"
+      },
+      {
+        "id": 2,
+        "nome": "Rack Secundário"
+      }
+    ],
+    "criado_em": "2026-06-08T10:00:00Z"
+  }
+]
+```
+
+O campo `racks` contém uma lista simplificada dos racks pertencentes à sala, permitindo consultar a estrutura hierárquica sem a necessidade de chamadas adicionais para a API de racks.
 
 > Novos endpoints serão adicionados conforme o desenvolvimento avança.
 

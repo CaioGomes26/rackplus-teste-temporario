@@ -2,10 +2,10 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Sala
+from .models import Sala, Rack
 
 
-from .forms import SalaForm
+from .forms import SalaForm, RackForm
 
 @login_required
 def home(request):
@@ -101,3 +101,109 @@ def sala_deletar(request, pk):
         sala.delete()
         return redirect('gestao:home')
     return render(request, 'form/confirmar_exclusao.html', {'objeto': sala, 'tipo': 'Sala', 'titulo': f'Excluir {sala.nome}'})
+
+
+@login_required
+def sala_detalhe(request, pk):
+    sala = get_object_or_404(Sala, pk=pk)
+    search = request.GET.get('search', '').strip()
+    racks = sala.racks.all()
+    if search:
+        racks = racks.filter(nome__icontains=search)
+
+    context = {
+        'sala': sala,
+        'racks': racks,
+    }
+    return render(request, 'sala_detalhe.html', context)
+
+
+@login_required
+def rack_criar(request):
+    sala_id = request.GET.get('sala')
+    sala = get_object_or_404(Sala, pk=sala_id)
+
+    if not sala_id:
+        return redirect('gestao:home')
+    
+    
+    if request.method == 'POST':
+        form = RackForm(request.POST)
+        if form.is_valid():
+            rack = form.save(commit=False)
+            rack.sala = sala
+            rack.save()
+            messages.success(request, f'Rack "{rack.nome}" criado com sucesso!')
+            return redirect('gestao:sala_detalhe', pk=sala.pk)
+        else:
+            for campo, erros in form.errors.items():
+                for erro in erros:
+                    if campo == '__all__':
+                        messages.error(request, erro)
+                    else:
+                        messages.error(
+                            request, f'Erro no campo {campo.title()}: {erro}'
+                        )
+    else:
+        form = RackForm()
+    
+    return render(request, 'form/generic_form.html', {
+        'form': form,
+        'sala': sala,
+        'titulo': f'Adicionar Rack à {sala.nome}'
+    })
+
+@login_required
+def rack_editar(request, pk):
+    rack = get_object_or_404(Rack, pk=pk)
+    sala = rack.sala
+
+    if request.method == 'POST':
+        form = RackForm(request.POST, instance=rack)  # ✅ Correto
+        if form.is_valid():
+            if not form.has_changed():
+                messages.warning(
+                    request,
+                    f'Nenhuma alteracao foi feita no rack "{rack.nome}".',
+                )
+                return redirect('gestao:sala_detalhe', pk=sala.pk)
+
+            rack_atualizado = form.save()
+            messages.info(
+                request,
+                f'As alteracoes no rack "{rack_atualizado.nome}" foram salvas com sucesso!',
+            )
+            return redirect('gestao:sala_detalhe', pk=sala.pk)
+        else:
+            for campo, erros in form.errors.items():
+                for erro in erros:
+                    if campo == '__all__':
+                        messages.error(request, erro)
+                    else:
+                        messages.error(
+                            request, f'Erro no campo {campo.title()}: {erro}'
+                        )
+    else:
+        form = RackForm(instance=rack)
+
+    return render(
+        request,
+        'form/generic_form.html',
+        {'form': form, 'titulo': f'Editar {rack.nome}'},
+    )
+
+@login_required
+def rack_deletar(request, pk):
+    rack = get_object_or_404(Rack, pk=pk)
+    sala = rack.sala
+
+    if request.method == 'POST':
+        rack.delete()
+        messages.success(request, 'Rack removido com sucesso!')
+        return redirect('gestao:sala_detalhe', pk=sala.pk)
+
+    return render(
+        request,
+        'form/confirmar_exclusao.html',
+        {'objeto': rack, 'tipo': 'Rack', 'titulo': f'Excluir {rack.nome}'},
+    )

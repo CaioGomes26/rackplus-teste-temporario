@@ -108,7 +108,7 @@ Siga as instruções do terminal para definir usuário, e-mail (opcional) e senh
 ### 6. Inicie o servidor
 
 ```bash
-python manage.py runserver
+python manage.py runserver 0.0.0.0:8000
 ```
 
 A aplicação estará disponível em:

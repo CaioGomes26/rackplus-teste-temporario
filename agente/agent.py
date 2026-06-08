@@ -1,4 +1,5 @@
 import os
+import sys
 import time
 import socket
 import platform
@@ -6,27 +7,34 @@ import logging
 import requests
 import psutil
 from dotenv import load_dotenv
-from dotenv import load_dotenv
-from pathlib import Path
 
-env_path = Path(__file__).parent / ".env"
-load_dotenv(env_path)
+def obter_caminho_recurso(caminho_relativo):
+    """ Retorna o caminho absoluto para o recurso, funcionando no script e no .exe """
+    try:
+        # O PyInstaller cria uma pasta temporária em sys._MEIPASS
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, caminho_relativo)
+
 # Configuração do Logger
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
     handlers=[
         logging.StreamHandler(),
+        # Salva o log na mesma pasta onde o executável principal está rodando
         logging.FileHandler("agent.log", encoding="utf-8")
     ]
 )
 
-# Carrega variáveis do arquivo .env local do agente
-load_dotenv()
+# Carrega variáveis do arquivo .env embutido ou local
+caminho_env = obter_caminho_recurso('.env')
+load_dotenv(dotenv_path=caminho_env)
 
 BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:8000").rstrip('/')
-USERNAME = os.getenv("USERNAME")
-PASSWORD = os.getenv("PASSWORD")
+USERNAME = os.getenv("AGENT_USERNAME")
+PASSWORD = os.getenv("AGENT_PASSWORD")
 INTERVAL = int(os.getenv("INTERVAL", "60"))
 
 class RackPlusAgent:

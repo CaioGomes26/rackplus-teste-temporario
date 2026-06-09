@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Sala, Rack
+from .models import Sala, Rack, Device
 
 
 class RackSimplificadoSerializer(serializers.ModelSerializer):
@@ -55,3 +55,19 @@ class RackSerializer(serializers.ModelSerializer):
             )
 
         return attrs
+    
+
+class DeviceSerializer(serializers.ModelSerializer):
+    rack = serializers.PrimaryKeyRelatedField(
+        queryset=Rack.objects.all(),
+        required=False,
+        allow_null=True
+    )
+
+    class Meta:
+        model = Device
+        fields = ['id', 'serial_id', 'apelido', 'processador', 'ram', 'armazenamento_total_gb', 'rack', 'criado_em']
+        extra_kwargs = {
+            'serial_id': {'validators': []},
+            'apelido': {'required': False, 'allow_null': True, 'allow_blank': True},
+        }

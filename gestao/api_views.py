@@ -1,7 +1,7 @@
 from rest_framework import viewsets, status
 from rest_framework.response import Response
-from .models import Sala, Rack
-from .serializers import SalaSerializer, RackSerializer
+from .models import Sala, Rack, Device
+from .serializers import SalaSerializer, RackSerializer, DeviceSerializer
 
 
 class PadraoRackPlusViewSet(viewsets.ModelViewSet):
@@ -51,3 +51,31 @@ class SalaViewSet(PadraoRackPlusViewSet):
 class RackViewSet(PadraoRackPlusViewSet):
     queryset = Rack.objects.all()
     serializer_class = RackSerializer
+
+class DeviceViewSet(PadraoRackPlusViewSet): 
+    queryset = Device.objects.all()
+    serializer_class = DeviceSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        dados_validados = serializer.validated_data
+
+        serial_id = dados_validados.pop('serial_id')
+
+        # Remove rack dos defaults — o vínculo só é gerenciado pela interface web
+        dados_validados.pop('rack', None)
+
+        device, created = Device.objects.update_or_create(
+            serial_id=serial_id,
+            defaults=dados_validados
+        )
+
+        serializer_resposta = self.get_serializer(device)
+        acao = 'cadastrado' if created else 'atualizado'
+
+        return Response({
+            'success': True,
+            'message': f'Device {acao} automaticamente com sucesso.',
+            'data': serializer_resposta.data,
+        }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)

@@ -44,7 +44,7 @@ class Rack(models.Model):
     
 class Device(models.Model):
     serial_id = models.CharField(max_length=20, unique=True)
-    rack = models.ForeignKey(Rack, on_delete=models.CASCADE, related_name='devices')
+    rack = models.ForeignKey(Rack, on_delete=models.SET_NULL, null=True, blank=True, related_name='devices')
     processador = models.CharField(max_length=100)
     ram = models.CharField(max_length=20)
     armazenamento_total_gb = models.PositiveIntegerField()
@@ -57,7 +57,8 @@ class Device(models.Model):
         verbose_name_plural = 'Devices'
 
     def __str__(self):
-        return f'{self.serial_id} - {self.rack.nome}'
+        nome_rack = self.rack.nome if self.rack else "Não Vinculado"
+        return f'{self.serial_id} - {nome_rack}'
 
     @property
     def tem_telemetria(self):

@@ -2,7 +2,7 @@ from django.urls import include, path, re_path
 from django.contrib.auth import views as auth_views
 from gestao import views
 from rest_framework.routers import DefaultRouter
-from .api_views import  SalaViewSet, RackViewSet
+from .api_views import  SalaViewSet, RackViewSet, DeviceViewSet
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 app_name = 'gestao'
@@ -12,6 +12,7 @@ router = DefaultRouter()
 router.trailing_slash = r'/?'
 router.register(r'salas', SalaViewSet)
 router.register(r'racks', RackViewSet)
+router.register(r'devices', DeviceViewSet)
 
 urlpatterns = [
     # Home

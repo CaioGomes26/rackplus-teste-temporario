@@ -41,3 +41,23 @@ class Rack(models.Model):
 
     def __str__(self):
         return f'{self.nome} - {self.sala.nome}'
+    
+class Device(models.Model):
+    serial_id = models.CharField(max_length=20, unique=True)
+    rack = models.ForeignKey(Rack, on_delete=models.CASCADE, related_name='devices')
+    processador = models.CharField(max_length=100)
+    ram = models.CharField(max_length=20)
+    armazenamento_total_gb = models.PositiveIntegerField()
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['serial_id']
+        verbose_name = 'Device'
+        verbose_name_plural = 'Devices'
+
+    def __str__(self):
+        return f'{self.serial_id} - {self.rack.nome}'
+
+    @property
+    def tem_telemetria(self):
+        return hasattr(self, 'telemetria_atual')

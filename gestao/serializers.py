@@ -57,6 +57,27 @@ class RackSerializer(serializers.ModelSerializer):
         return attrs
     
 
+class DeviceSimplificadoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Device
+        fields = ['id', 'serial_id']
+
+
+class RackDetalheSerializer(serializers.ModelSerializer):
+    localizacao_sala = serializers.CharField(
+        source='sala.localizacao',
+        read_only=True
+    )
+
+    devices = DeviceSimplificadoSerializer(
+        many=True,
+        read_only=True
+    )
+
+    class Meta:
+        model = Rack
+        fields = ['id', 'nome', 'sala', 'localizacao_sala', 'devices', 'criado_em']
+
 class DeviceSerializer(serializers.ModelSerializer):
     rack = serializers.PrimaryKeyRelatedField(
         queryset=Rack.objects.all(),

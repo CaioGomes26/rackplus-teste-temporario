@@ -1,7 +1,7 @@
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from .models import Sala, Rack, Device
-from .serializers import SalaSerializer, RackSerializer, DeviceSerializer
+from .serializers import SalaSerializer, RackSerializer, RackDetalheSerializer, DeviceSerializer
 
 
 class PadraoRackPlusViewSet(viewsets.ModelViewSet):
@@ -51,6 +51,11 @@ class SalaViewSet(PadraoRackPlusViewSet):
 class RackViewSet(PadraoRackPlusViewSet):
     queryset = Rack.objects.all()
     serializer_class = RackSerializer
+
+    def get_serializer_class(self):
+        if self.action == 'retrieve':
+            return RackDetalheSerializer
+        return RackSerializer
 
 class DeviceViewSet(PadraoRackPlusViewSet): 
     queryset = Device.objects.all()

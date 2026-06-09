@@ -49,7 +49,7 @@ class Device(models.Model):
     ram = models.CharField(max_length=20)
     armazenamento_total_gb = models.PositiveIntegerField()
     criado_em = models.DateTimeField(auto_now_add=True)
-    apelido = models.CharField(max_length=20, unique=False)
+    apelido = models.CharField(max_length=20, null=True, blank=True, default=None)
 
     class Meta:
         ordering = ['serial_id']

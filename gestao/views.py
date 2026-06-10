@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Sala, Rack
+from .models import Sala, Rack, Device
 
 
 from .forms import SalaForm, RackForm
@@ -229,3 +229,31 @@ def rack_deletar(request, pk):
         'form/confirmar_exclusao.html',
         {'objeto': rack, 'tipo': 'Rack', 'titulo': f'Excluir {rack.nome}'},
     )
+
+@login_required
+def devices_nao_vinculados(request):
+    devices = Device.objects.filter(rack__isnull=True)
+    salas = Sala.objects.all()
+    tem_rack = Rack.objects.exists()
+
+    if request.method == 'POST':
+        device_id = request.POST.get('device_id')
+        rack_id = request.POST.get('rack_id')
+
+        if not rack_id:
+            messages.error(request, 'Selecione um rack antes de confirmar a associação.')
+            return redirect('gestao:devices_nao_vinculados')
+
+        device = get_object_or_404(Device, id=device_id, rack__isnull=True)
+        rack = get_object_or_404(Rack, id=rack_id)
+
+        device.rack = rack
+        device.save()
+        messages.success(request, f'Device "{device.serial_id}" vinculado ao rack "{rack.nome}" com sucesso!')
+        return redirect('gestao:devices_nao_vinculados')
+
+    return render(request, 'devices_nao_vinculados.html', {
+        'devices': devices,
+        'salas': salas,
+        'tem_rack': tem_rack,
+    })

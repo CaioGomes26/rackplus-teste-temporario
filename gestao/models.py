@@ -46,7 +46,7 @@ class Device(models.Model):
     serial_id = models.CharField(max_length=20, unique=True)
     rack = models.ForeignKey(Rack, on_delete=models.SET_NULL, null=True, blank=True, related_name='devices')
     processador = models.CharField(max_length=100)
-    ram = models.CharField(max_length=20)
+    ram = models.PositiveIntegerField()
     armazenamento_total_gb = models.PositiveIntegerField()
     criado_em = models.DateTimeField(auto_now_add=True)
     apelido = models.CharField(max_length=20, null=True, blank=True, default=None)

@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dispositivos Descobertos | RACK+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="text-center mb-4">
+        <h1 class="fw-bold h2 text-dark">Dispositivos Descobertos</h1>
+        <p class="text-muted">Equipamentos detectados pelo agente de telemetria, aguardando associação a um rack físico.</p>
+    </div>
+
+    <div class="row g-4 px-3 mt-2">
+        {% for device in devices %}
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100" style="background: white;">
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center shadow-inner" style="width: 50px; height: 50px;">
+                            <i class="bi bi-pc-display text-warning fs-3"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">{{ device.serial_id }}</h5>
+                            {% if device.apelido %}
+                                <span class="badge bg-light text-secondary border mt-1">{{ device.apelido }}</span>
+                            {% else %}
+                                <span class="badge bg-light text-secondary border mt-1">Sem apelido</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="text-muted small border-top pt-3 mb-4">
+                        <div class="mb-1"><i class="bi bi-cpu-fill me-1"></i> CPU: {{ device.processador }}</div>
+                        <div class="mb-1"><i class="bi bi-memory me-1"></i> RAM: {{ device.ram }} GB</div>
+                        <div><i class="bi bi-hdd-fill me-1"></i> Disco: {{ device.armazenamento_total_gb }} GB</div>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="device_id" value="{{ device.id }}">
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-muted">Sala</label>
+                            <select class="form-control rounded-pill px-4 sala-select"
+                                    data-device="{{ device.id }}" required>
+                                {% if salas %}
+                                    <option value="">Selecione uma sala...</option>
+                                    {% for sala in salas %}
+                                        <option value="{{ sala.id }}">{{ sala.nome }} — {{ sala.localizacao }}</option>
+                                    {% endfor %}
+                                {% else %}
+                                    <option value="" disabled selected>Nenhuma sala cadastrada</option>
+                                {% endif %}
+                            </select>
+                            {% if not salas %}
+                                <div class="d-flex align-items-center gap-2 mt-2 p-2 rounded-3 bg-light border border-warning-subtle">
+                                    <i class="bi bi-exclamation-circle text-warning"></i>
+                                    <span class="small text-muted">Nenhuma sala cadastrada.</span>
+                                    <a href="{% url 'gestao:sala_criar' %}" class="btn btn-outline-primary btn-sm rounded-pill ms-auto" style="font-size: 0.75rem;">
+                                        <i class="bi bi-plus-lg me-1"></i>Criar sala
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Rack</label>
+                            <select class="form-control rounded-pill px-4 rack-select"
+                                    id="rack-select-{{ device.id }}"
+                                    name="rack_id" required disabled>
+                                <option value="">Selecione um rack...</option>
+                            </select>
+                            {% if salas and not tem_rack %}
+                                <div class="d-flex align-items-center gap-2 mt-2 p-2 rounded-3 bg-light border border-warning-subtle">
+                                    <i class="bi bi-exclamation-circle text-warning"></i>
+                                    <span class="small text-muted">Nenhum rack cadastrado.</span>
+                                    <a href="{% url 'gestao:rack_criar' %}" class="btn btn-outline-primary btn-sm rounded-pill ms-auto" style="font-size: 0.75rem;">
+                                        <i class="bi bi-plus-lg me-1"></i>Criar rack
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-sm rounded-pill w-100 py-2 fw-bold"
+                                {% if not salas or not tem_rack %}disabled{% endif %}>
+                            <i class="bi bi-link-45deg me-1"></i> Confirmar Associação
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="p-5 border rounded-4 bg-light shadow-sm" style="border-style: dashed !important;">
+                <i class="bi bi-shield-check text-success mb-3 d-block" style="font-size: 4rem; opacity: 0.8;"></i>
+                <h5 class="fw-bold text-dark">Nenhum dispositivo pendente</h5>
+                <p class="text-muted mb-0">Todos os dispositivos reportados estão corretamente vinculados aos seus respectivos racks.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<style>
+    .shadow-inner { box-shadow: inset 0 2px 4px rgba(0,0,0,0.06); }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const racksPorSala = {
+    {% for sala in salas %}
+    "{{ sala.id }}": [
+        {% for rack in sala.racks.all %}
+        { id: "{{ rack.id }}", nome: "{{ rack.nome }}" },
+        {% endfor %}
+    ],
+    {% endfor %}
+};
+
+document.querySelectorAll('.sala-select').forEach(function(salaSelect) {
+    const deviceId = salaSelect.dataset.device;
+    const rackSelect = document.getElementById('rack-select-' + deviceId);
+
+    salaSelect.addEventListener('change', function() {
+        const salaId = this.value;
+        const racks = racksPorSala[salaId] || [];
+
+        rackSelect.innerHTML = '<option value="">Selecione um rack...</option>';
+
+        if (racks.length === 0) {
+            rackSelect.innerHTML = '<option value="">Nenhum rack nesta sala</option>';
+            rackSelect.disabled = true;
+        } else {
+            racks.forEach(function(rack) {
+                const option = document.createElement('option');
+                option.value = rack.id;
+                option.textContent = rack.nome;
+                rackSelect.appendChild(option);
+            });
+            rackSelect.disabled = false;
+        }
+    });
+});
+</script>
+{% endblock %}

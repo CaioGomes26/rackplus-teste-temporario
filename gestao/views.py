@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.contrib import messages
@@ -121,36 +122,57 @@ def sala_detalhe(request, pk):
 @login_required
 def rack_criar(request):
     sala_id = request.GET.get('sala')
-    sala = get_object_or_404(Sala, pk=sala_id)
+    
+    # Caso 1: Veio com sala_id na URL (criar rack para sala específica)
+    if sala_id:
+        sala = get_object_or_404(Sala, pk=sala_id)
 
-    if not sala_id:
-        return redirect('gestao:home')
+        if request.method == 'POST':
+            form = RackForm(request.POST)
+            if form.is_valid():
+                rack = form.save(commit=False)
+                rack.sala = sala
+                rack.save()
+                messages.success(request, f'Rack "{rack.nome}" criado com sucesso!')
+                return redirect('gestao:sala_detalhe', pk=sala.pk)
+            else:
+                for campo, erros in form.errors.items():
+                    for erro in erros:
+                        if campo == '__all__':
+                            messages.error(request, erro)
+                        else:
+                            messages.error(request, f'Erro no campo {campo.title()}: {erro}')
+        else:
+            form = RackForm()
+            form.fields['sala'].widget = forms.HiddenInput()
+            form.fields['sala'].initial = sala.pk
+
+        return render(request, 'form/generic_form.html', {
+            'form': form,
+            'sala': sala,
+            'titulo': f'Adicionar Rack à {sala.nome}'
+        })
     
-    
+    # Caso 2: Não veio sala_id (criar rack livre, escolhendo a sala no formulário)
     if request.method == 'POST':
         form = RackForm(request.POST)
         if form.is_valid():
-            rack = form.save(commit=False)
-            rack.sala = sala
-            rack.save()
+            rack = form.save()  
             messages.success(request, f'Rack "{rack.nome}" criado com sucesso!')
-            return redirect('gestao:sala_detalhe', pk=sala.pk)
+            return redirect('gestao:sala_detalhe', pk=rack.sala.pk)
         else:
             for campo, erros in form.errors.items():
                 for erro in erros:
                     if campo == '__all__':
                         messages.error(request, erro)
                     else:
-                        messages.error(
-                            request, f'Erro no campo {campo.title()}: {erro}'
-                        )
+                        messages.error(request, f'Erro no campo {campo.title()}: {erro}')
     else:
         form = RackForm()
     
     return render(request, 'form/generic_form.html', {
         'form': form,
-        'sala': sala,
-        'titulo': f'Adicionar Rack à {sala.nome}'
+        'titulo': 'Adicionar Novo Rack'
     })
 
 @login_required

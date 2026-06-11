@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dispositivos | {{ rack.nome }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+
+    <div class="d-flex align-items-center mb-4">
+        <a href="{% url 'gestao:sala_detalhe' rack.sala.pk %}" class="btn btn-light rounded-circle shadow-sm me-3 border-0">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h1 class="fw-bold h4 mb-0 text-dark">
+                {{ rack.nome }}
+            </h1>
+
+            <p class="text-muted mb-0 small">
+                <i class="bi bi-building"></i> {{ rack.sala.nome }} |
+                <i class="bi bi-geo-alt"></i> {{ rack.sala.localizacao }}
+            </p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center mb-5 px-3">
+        <form method="GET" action="." class="col-12 col-md-8 col-lg-6">
+            <div class="input-group bg-white rounded-pill shadow-sm overflow-hidden p-1 border">
+                <span class="input-group-text bg-transparent border-0 ps-3">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text" name="search" value="{{ request.GET.search|default:'' }}" 
+                    class="form-control border-0 shadow-none" placeholder="BUSCAR DEVICE...">
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-3 g-lg-4">
+        {% for device in devices %}
+
+            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                <div class="position-relative h-100">
+                    <a href="#" role="button" aria-disabled="true" class="card shadow-sm border-0 rounded-4 overflow-hidden h-100 transition-hover bg-white text-decoration-none d-block">
+                        <div class="position-relative">
+                            <div class="d-flex justify-content-center align-items-center w-100" style="height: 200px; background: linear-gradient(180deg, #0046CB 0%, #75C6F0 100%);">
+                                <i class="bi bi-pc-display text-white opacity-75" style="font-size: 3.5rem;"></i>
+                            </div>
+
+                            <div class="position-absolute bottom-0 start-0 end-0 p-3 text-white" style="background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <span class="card-title-break" style="letter-spacing: 1px; font-size: 1rem;">
+                                        {% if device.apelido %}
+                                            <span class="fw-bold">{{ device.apelido }}</span> - <span style="font-size: 0.85rem;">{{ device.serial_id }}</span>
+                                        {% else %}
+                                            <span class="fw-bold" style="font-size: 1rem;">{{ device.serial_id }}</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                              <span class="indicador-status bg-secondary opacity-75 shadow-sm position-absolute bottom-0 end-0 m-3"></span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+             <div class="col-12 text-center py-5">
+                <div class="p-5 border rounded-4 bg-light shadow-sm" style="border-style: dashed !important;">
+                    {% if request.GET.search %}
+                        <i class="bi bi-cpu text-muted mb-3 d-block" style="font-size: 3rem; opacity: 0.5;"></i>
+                        <h5 class="fw-bold text-dark">Equipamento não encontrado</h5>
+                        <p class="text-muted">Não encontramos resultados para "<strong>{{ request.GET.search }}</strong>" neste rack.</p>
+                        <a href="{% url 'gestao:rack_detalhe' rack.pk %}" class="btn btn-sm btn-outline-primary rounded-pill px-4">Limpar busca</a>
+                    {% else %}
+                        <i class="bi bi-hdd-rack text-muted mb-3 d-block" style="font-size: 3rem; opacity: 0.5;"></i>
+                        <h5 class="fw-bold text-dark">RACK VAZIO</h5>
+                        <p class="text-muted">Este rack ainda não possui equipamentos instalados.</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .indicador-status {
+        display: block;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .transition-hover {
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .transition-hover:hover {
+        transform: scale(1.05);
+    }
+    .card-title-break {
+        display: block;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        white-space: normal;
+    }
+</style>
+{% endblock %}

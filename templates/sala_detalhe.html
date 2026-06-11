@@ -49,7 +49,7 @@
                     </a>
                 </div>
 
-                <div class="card shadow-sm border-0 rounded-4 overflow-hidden h-100 transition-hover bg-white">
+                <a href="{% url 'gestao:rack_detalhe' rack.pk %}" class="card shadow-sm border-0 rounded-4 overflow-hidden h-100 transition-hover bg-white text-decoration-none d-block">
                     <div class="position-relative">
                         <div class="d-flex justify-content-center align-items-center w-100" style="height: 160px; background: linear-gradient(180deg, #0046CB 0%, #75C6F0 100%);">
                             <img src="{% static 'img/icon-rackpreto.png' %}" alt="Rack" style="max-width: 80%; max-height: 80%; object-fit: contain;">
@@ -57,14 +57,14 @@
 
                         <div class="position-absolute bottom-0 start-0 end-0 p-3 text-white" style="background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);">
                             <div class="d-flex justify-content-between align-items-start">
-                                <span class="fw-bold" style="letter-spacing: 1px; font-size: 1rem;">
+                                <span class="fw-bold card-title-break" style="letter-spacing: 1px; font-size: 1rem;">
                                     {{ rack.nome }}
                                 </span>
                             </div>
                             <span class="indicador-status bg-secondary opacity-75 shadow-sm position-absolute bottom-0 end-0 m-3"></span>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
     {% empty %}
@@ -108,6 +108,12 @@
 
     .transition-hover:hover {
         transform: scale(1.05);
+    }
+    .card-title-break {
+        display: block;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        white-space: normal;
     }
 </style>
 {% endblock %}

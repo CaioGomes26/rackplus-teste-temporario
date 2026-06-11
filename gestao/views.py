@@ -207,3 +207,22 @@ def rack_deletar(request, pk):
         'form/confirmar_exclusao.html',
         {'objeto': rack, 'tipo': 'Rack', 'titulo': f'Excluir {rack.nome}'},
     )
+
+@login_required
+def rack_detalhe(request, pk):
+    rack = get_object_or_404(Rack, pk=pk)
+
+    search = request.GET.get('search', '').strip()
+    devices = rack.devices.all()
+
+    if search:
+        devices = devices.filter(
+            serial_id__icontains=search
+        ) | devices.filter(
+            apelido__icontains=search
+        )
+
+    return render(request, 'rack_detalhe.html', {
+        'rack': rack,
+        'devices': devices,
+    })

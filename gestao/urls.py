@@ -33,6 +33,7 @@ urlpatterns = [
 
     # CRUD DE RACKS
     path('rack/novo/', views.rack_criar, name='rack_criar'),
+    path('rack/<int:pk>/', views.rack_detalhe, name='rack_detalhe'),
     path('rack/<int:pk>/editar/', views.rack_editar, name='rack_editar'),
     path('rack/<int:pk>/deletar/', views.rack_deletar, name='rack_deletar'),
 

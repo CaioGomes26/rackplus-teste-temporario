@@ -49,6 +49,7 @@ class Device(models.Model):
     ram = models.PositiveIntegerField()
     armazenamento_total_gb = models.PositiveIntegerField()
     criado_em = models.DateTimeField(auto_now_add=True)
+    sistema_operacional = models.CharField(max_length=100, blank=True, null=True)
     apelido = models.CharField(max_length=20, null=True, blank=True, default=None)
 
     class Meta:

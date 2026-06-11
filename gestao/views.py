@@ -247,6 +247,9 @@ def rack_detalhe(request, pk):
     return render(request, 'rack_detalhe.html', {
         'rack': rack,
         'devices': devices,
+    })
+
+        
 def devices_nao_vinculados(request):
     devices = Device.objects.filter(rack__isnull=True)
     salas = Sala.objects.all()

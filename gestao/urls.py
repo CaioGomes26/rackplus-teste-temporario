@@ -1,15 +1,17 @@
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.contrib.auth import views as auth_views
 from gestao import views
 from rest_framework.routers import DefaultRouter
-from .api_views import  SalaViewSet
-
+from .api_views import  SalaViewSet, RackViewSet
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 app_name = 'gestao'
 
 # Configuração do Router para a API
 router = DefaultRouter()
+router.trailing_slash = r'/?'
 router.register(r'salas', SalaViewSet)
+router.register(r'racks', RackViewSet)
 
 urlpatterns = [
     # Home
@@ -24,6 +26,15 @@ urlpatterns = [
     
     # CRUD DE SALAS 
     path('sala/nova/', views.sala_criar, name='sala_criar'),
+    path('sala/<int:pk>/', views.sala_detalhe, name='sala_detalhe'),
     path('sala/<int:pk>/editar/', views.sala_editar, name='sala_editar'),
     path('sala/<int:pk>/deletar/', views.sala_deletar, name='sala_deletar'),
+
+    # CRUD DE RACKS
+    path('rack/novo/', views.rack_criar, name='rack_criar'),
+    path('rack/<int:pk>/editar/', views.rack_editar, name='rack_editar'),
+    path('rack/<int:pk>/deletar/', views.rack_deletar, name='rack_deletar'),
+
+    re_path(r'^api/token/?$', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    re_path(r'^api/token/refresh/?$', TokenRefreshView.as_view(), name='token_refresh'),
 ]

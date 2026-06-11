@@ -1,5 +1,5 @@
 from django import forms
-from .models import Sala, Rack
+from .models import Sala, Rack, Device
 
 class BaseStyledForm(forms.ModelForm):
     base_class = 'form-control rounded-pill px-4'
@@ -28,3 +28,30 @@ class RackForm(BaseStyledForm):
         widgets = {
             'nome': forms.TextInput(attrs={'placeholder': 'Ex: Rack-01'}),
         }
+
+class DeviceForm(BaseStyledForm):
+    class Meta:
+        model = Device
+        fields = ['serial_id', 'apelido', 'rack', 'processador', 'ram', 'armazenamento_total_gb']
+        labels = {
+            'serial_id': 'Serial ID',
+            'apelido': 'Apelido',
+            'rack': 'Rack',
+            'processador': 'Processador',
+            'ram': 'RAM',
+            'armazenamento_total_gb': 'Armazenamento (GB)'
+        }
+        widgets = {
+            'serial_id': forms.TextInput(attrs={'placeholder': 'Ex: NT-001'}),
+            'apelido': forms.TextInput(attrs={'placeholder': 'Nome atribuível (opcional)'}),
+            'rack': forms.Select(attrs={'class': 'form-select rounded-pill px-4'}),
+            'processador': forms.TextInput(attrs={'placeholder': 'Ex: Intel Core i7'}),
+            'ram': forms.TextInput(attrs={'placeholder': 'Ex: 16GB'}),
+            'armazenamento_total_gb': forms.NumberInput(attrs={'placeholder': 'Ex: 512', 'min': 0}),
+        }
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['rack'].queryset = Rack.objects.select_related('sala').all()
+        self.fields['rack'].empty_label = '--- Sem rack (não vinculado) ---'
+        self.fields['apelido'].required = False

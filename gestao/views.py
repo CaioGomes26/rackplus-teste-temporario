@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
+from django.views.decorators.http import require_POST
 from .models import Sala, Rack, Device
 
 
@@ -276,3 +277,60 @@ def devices_nao_vinculados(request):
         'salas': salas,
         'tem_rack': tem_rack,
     })
+
+@login_required
+def device_detalhe(request, pk):
+    device = get_object_or_404(Device, pk=pk)
+    tem_telemetria = device.tem_telemetria
+    
+    # Usa apelido se existir, senão usa serial_id
+    nome_exibicao = device.apelido if device.apelido else device.serial_id
+    
+    context = {
+        'device': device,
+        'tem_telemetria': tem_telemetria,
+        'titulo': f'Detalhes do Device: {nome_exibicao}'
+    }
+    return render(request, 'device_detalhe.html', context)
+
+@login_required
+def device_desvincular(request, pk):
+    """Remove o device do rack atual"""
+    device = get_object_or_404(Device, pk=pk)
+    
+    if device.rack:
+        rack_nome = device.rack.nome
+        device.rack = None
+        device.save(update_fields=['rack'])
+        messages.success(request, f'Device "{device.serial_id}" foi desvinculado do rack "{rack_nome}" com sucesso!')
+    else:
+        messages.warning(request, f'Device "{device.serial_id}" já não está vinculado a nenhum rack.')
+    
+    # Redireciona para a pagina de dispositivos não vinculados
+    return redirect('gestao:devices_nao_vinculados')
+
+@login_required
+@require_POST
+def device_editar_apelido(request, pk):
+    """Edita apenas o apelido do dispositivo"""
+    device = get_object_or_404(Device, pk=pk)
+    apelido = request.POST.get('apelido', '').strip()
+    novo_apelido = apelido or None
+
+    if apelido and len(apelido) > Device._meta.get_field('apelido').max_length:
+        messages.error(request, 'O apelido deve ter no maximo 20 caracteres.')
+        return redirect('gestao:device_detalhe', pk=device.pk)
+
+    if device.apelido == novo_apelido:
+        messages.warning(request, f'Nenhuma alteracao foi feita no dispositivo "{device.serial_id}".')
+        return redirect('gestao:device_detalhe', pk=device.pk)
+
+    device.apelido = novo_apelido
+    device.save(update_fields=['apelido'])
+
+    if novo_apelido:
+        messages.success(request, f'Apelido "{novo_apelido}" salvo para o dispositivo "{device.serial_id}" com sucesso!')
+    else:
+        messages.success(request, f'Apelido removido do dispositivo "{device.serial_id}" com sucesso!')
+
+    return redirect('gestao:device_detalhe', pk=device.pk)

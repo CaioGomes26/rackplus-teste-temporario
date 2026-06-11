@@ -39,6 +39,9 @@ urlpatterns = [
 
     # DEVICES
     path('devices/nao-vinculados/', views.devices_nao_vinculados, name='devices_nao_vinculados'),
+    path('device/<int:pk>/', views.device_detalhe, name='device_detalhe'),
+    path('device/<int:pk>/desvincular/', views.device_desvincular, name='device_desvincular'),
+    path('device/<int:pk>/editar-apelido/', views.device_editar_apelido, name='device_editar_apelido'),
 
     re_path(r'^api/token/?$', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     re_path(r'^api/token/refresh/?$', TokenRefreshView.as_view(), name='token_refresh'),

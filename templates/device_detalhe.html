@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dispositivo: {{ device.serial_id }} | RACK+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a href="{% if device.rack %}{% url 'gestao:rack_detalhe' device.rack.pk %}{% else %}{% url 'gestao:devices_nao_vinculados' %}{% endif %}" 
+            class="btn btn-light rounded-circle shadow-sm me-3 border-0">
+        <i class="bi bi-arrow-left"></i>
+        </a>
+        <div class="min-w-0">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h1 class="fw-bold h2 text-dark mb-0">{{ device.serial_id }}</h1>
+                {% if device.apelido %}
+                <div class="bg-primary bg-opacity-10 px-3 py-1 rounded-pill d-inline-flex align-items-center gap-2"
+                     title="Apelido: {{ device.apelido }}">
+                    <i class="bi bi-tag-fill text-primary"></i>
+                    <span class="fw-semibold text-primary">{{ device.apelido }}</span>
+                </div>
+                {% endif %}
+                <button type="button"
+                        class="btn btn-sm btn-link {% if device.apelido %}text-primary{% else %}text-secondary{% endif %} p-0"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editarApelidoModal"
+                        title="{% if device.apelido %}Editar apelido{% else %}Adicionar apelido{% endif %}"
+                        aria-label="{% if device.apelido %}Editar apelido{% else %}Adicionar apelido{% endif %}">
+                    <i class="bi {% if device.apelido %}bi-pencil-square{% else %}bi-plus-circle{% endif %} fs-5"></i>
+                </button>
+            </div>
+            <small class="text-muted d-flex align-items-center gap-1 mt-1">
+                {% if device.rack %}
+                    <i class="bi bi-building"></i> {{ device.rack.sala.nome }} / {{ device.rack.nome }}
+                {% else %}
+                    <i class="bi bi-exclamation-circle-fill text-warning"></i> Não vinculado a um Rack
+                {% endif %}
+            </small>
+        </div>
+    </div>
+    <div>
+        <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#desvincularModal">
+            <i class="bi bi-link-45deg me-1"></i> Desvincular
+        </button>
+    </div>
+</div>
+
+    <div class="row g-4 mb-5">
+        <!-- Hardware Info Card -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100" style="background: white;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark border-bottom pb-3 mb-3">
+                        <i class="bi bi-hdd-network text-primary me-2"></i>Especificações de Hardware
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="text-muted small">Sistema Operacional</div>
+                            <div class="fw-bold text-dark fs-6">{{ device.sistema_operacional|default:"Não Identificado" }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">Processador</div>
+                            <div class="fw-bold text-dark fs-6">{{ device.processador }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">Memória RAM</div>
+                            <div class="fw-bold text-dark fs-6">{{ device.ram_total_gb }} GB</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">Capacidade de Disco</div>
+                            <div class="fw-bold text-dark fs-6">{{ device.armazenamento_total_gb }} GB</div>
+                        </div>
+                        <div class="col-12 border-top pt-3 mt-3">
+                            <div class="text-muted small">Descoberto em</div>
+                            <div class="fw-medium text-dark">{{ device.criado_em|date:"d/m/Y H:i:s" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Telemetry snapshot card -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100" style="background: white;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark border-bottom pb-3 mb-3">
+                        <i class="bi bi-activity text-success me-2"></i>Status e Telemetria Atual
+                    </h5>
+                    {% if telemetria %}
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="text-muted small mb-1">Status de Conexão</div>
+                                {% if telemetria.status_conexao == 'conectado' or telemetria.status_conexao == 'carregando' %}
+                                    <span class="badge bg-success rounded-pill px-3 py-2 fs-6">Online</span>
+                                {% elif telemetria.status_conexao == 'bateria' %}
+                                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fs-6">Na Bateria</span>
+                                {% else %}
+                                    <span class="badge bg-danger rounded-pill px-3 py-2 fs-6">Problema</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted small mb-1">Nível de Bateria</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <h4 class="fw-bold mb-0 text-dark">{{ telemetria.bateria_pct }}%</h4>
+                                    <div class="progress flex-grow-1" style="height: 10px;">
+                                        <div class="progress-bar {% if telemetria.bateria_pct < 20 %}bg-danger{% elif telemetria.bateria_pct < 50 %}bg-warning{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ telemetria.bateria_pct }}%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 border-top pt-3 mt-3">
+                                <div class="text-muted small mb-2">Uso de Armazenamento</div>
+                                <div class="d-flex justify-content-between text-dark small mb-1">
+                                    <span>Usado: <strong>{{ telemetria.armazenamento_usado_gb }} GB</strong></span>
+                                    <span>Total: <strong>{{ device.armazenamento_total_gb }} GB</strong></span>
+                                </div>
+                                <div class="progress" style="height: 12px;">
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: {{ uso_pct }}%;" aria-valuenow="{{ uso_pct }}" aria-valuemin="0" aria-valuemax="100">
+                                        {{ uso_pct }}%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 border-top pt-3 mt-3">
+                                <div class="text-muted small">Última Atualização</div>
+                                <div class="fw-medium text-dark">{{ telemetria.ultimo_log|date:"d/m/Y H:i:s" }}</div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-cloud-slash text-muted mb-2 d-block" style="font-size: 3rem; opacity: 0.5;"></i>
+                            <h6 class="text-dark fw-bold mb-0">Nenhuma telemetria recebida</h6>
+                            <p class="text-muted small mb-0">Aguardando o primeiro envio de dados do agente.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: white;">
+        <div class="card-body p-4">
+            <h5 class="fw-bold text-dark border-bottom pb-3 mb-3">
+                <i class="bi bi-clock-history text-secondary me-2"></i>Histórico Recente de Telemetria
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Data/Hora de Registro</th>
+                            <th>Status de Conexão</th>
+                            <th>Bateria</th>
+                            <th>Armazenamento Usado (GB)</th>
+                            <th>Uso de Armazenamento (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td class="fw-medium">{{ log.registrado_em|date:"d/m/Y H:i:s" }}</td>
+                            <td>
+                                {% if log.status_conexao == 'conectado' or log.status_conexao == 'carregando' %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3">Online</span>
+                                {% elif log.status_conexao == 'bateria' %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3">Na Bateria</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3">Problema</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-bold small">{{ log.bateria_pct }}%</span>
+                                    <div class="progress" style="width: 60px; height: 6px;">
+                                        <div class="progress-bar {% if log.bateria_pct < 20 %}bg-danger{% elif log.bateria_pct < 50 %}bg-warning{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ log.bateria_pct }}%;"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ log.armazenamento_usado_gb }} GB</td>
+                            <td>
+                                {% widthratio log.armazenamento_usado_gb device.armazenamento_total_gb 100 as pct %}
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-semibold">{{ pct }}%</span>
+                                    <div class="progress" style="width: 80px; height: 8px;">
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: {{ pct }}%;"></div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                <i class="bi bi-database-exclamation d-block mb-2 fs-4" style="opacity: 0.5;"></i>
+                                Nenhum log registrado no histórico deste dispositivo.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .min-w-0 {
+        min-width: 0;
+    }
+
+    .shadow-inner {
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    }
+</style>
+
+<!-- Modal para Editar Apelido -->
+<div class="modal fade" id="editarApelidoModal" tabindex="-1" aria-labelledby="editarApelidoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editarApelidoModalLabel">
+                    <i class="bi bi-pencil-square me-2"></i>Editar Apelido
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'gestao:device_editar_apelido' device.pk %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="apelido" class="form-label fw-bold">Apelido do Dispositivo</label>
+                        <input type="text" class="form-control rounded-pill px-4" id="apelido" name="apelido" maxlength="20"
+                               value="{{ device.apelido|default:'' }}" 
+                               placeholder="Ex: Notebook Principal">
+                        <div class="form-text text-muted mt-2">
+                            <i class="bi bi-info-circle-fill me-1"></i>
+                            O apelido é um nome atribuível para identificar o dispositivo facilmente.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center gap-3">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-save me-1"></i> Salvar Apelido
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmação para Desvincular -->
+<div class="modal fade" id="desvincularModal" tabindex="-1" aria-labelledby="desvincularModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="desvincularModalLabel">
+                    <i class="bi bi-link-45deg me-2"></i>Desvincular Dispositivo
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 3rem;"></i>
+                <p class="mt-3 fs-5">
+                    Tem certeza que deseja <strong>desvincular</strong> este dispositivo?
+                </p>
+                <p class="text-muted">
+                    Ele será removido do rack atual e ficará disponível na lista de <strong>Dispositivos Não Vinculados</strong>.
+                </p>
+            </div>
+            <div class="modal-footer justify-content-center gap-3">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i> Cancelar
+                </button>
+                <a href="{% url 'gestao:device_desvincular' device.pk %}" class="btn btn-danger rounded-pill px-4">
+                    <i class="bi bi-link-45deg me-1"></i> Confirmar Desvinculação
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+

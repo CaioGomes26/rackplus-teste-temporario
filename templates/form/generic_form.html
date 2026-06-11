@@ -16,6 +16,9 @@
                         {% csrf_token %}
                         
                         {% for field in form %}
+                        {% if field.is_hidden %}
+                            {{ field }}
+                        {% else %}
                         <div class="mb-4">
                             <label class="form-label fw-bold text-dark small mb-2 text-uppercase" style="letter-spacing: 1px;">
                                 {{ field.label }}
@@ -32,6 +35,7 @@
                                 <div class="text-danger small mt-1 ps-3">{{ field.errors|striptags }}</div>
                             {% endif %}
                         </div>
+                        {% endif %}
                         {% endfor %}
 
                         <div class="d-grid gap-2 mt-5">

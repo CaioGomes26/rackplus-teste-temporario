@@ -37,6 +37,9 @@ urlpatterns = [
     path('rack/<int:pk>/editar/', views.rack_editar, name='rack_editar'),
     path('rack/<int:pk>/deletar/', views.rack_deletar, name='rack_deletar'),
 
+    # DEVICES
+    path('devices/nao-vinculados/', views.devices_nao_vinculados, name='devices_nao_vinculados'),
+
     re_path(r'^api/token/?$', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     re_path(r'^api/token/refresh/?$', TokenRefreshView.as_view(), name='token_refresh'),
 ]

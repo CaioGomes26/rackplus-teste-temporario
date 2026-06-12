@@ -283,15 +283,48 @@ def device_detalhe(request, pk):
     device = get_object_or_404(Device, pk=pk)
     tem_telemetria = device.tem_telemetria
     
+    # Buscar todos os racks disponiveis (para vincular)
+    racks_disponiveis = Rack.objects.select_related('sala').all()
+
     # Usa apelido se existir, senão usa serial_id
     nome_exibicao = device.apelido if device.apelido else device.serial_id
     
     context = {
         'device': device,
         'tem_telemetria': tem_telemetria,
+        'racks_disponiveis': racks_disponiveis,
         'titulo': f'Detalhes do Device: {nome_exibicao}'
     }
     return render(request, 'device_detalhe.html', context)
+
+@login_required
+@require_POST
+def device_vincular(request, pk):
+    """Vincula um dispositivo a um rack"""
+    device = get_object_or_404(Device, pk=pk)
+    rack_id = request.POST.get('rack_id')
+    
+    # Verifica se o dispositivo já esta vinculado
+    if device.rack:
+        messages.warning(request, f'Dispositivo "{device.serial_id}" já está vinculado ao rack "{device.rack.nome}".')
+        return redirect('gestao:device_detalhe', pk=device.pk)
+    
+    # Valida o rack_id
+    if not rack_id:
+        messages.error(request, 'Selecione um rack para vincular o dispositivo.')
+        return redirect('gestao:device_detalhe', pk=device.pk)
+    
+    try:
+        rack = Rack.objects.select_related('sala').get(id=rack_id)
+    except Rack.DoesNotExist:
+        messages.error(request, 'Rack selecionado não existe.')
+        return redirect('gestao:device_detalhe', pk=device.pk)
+    
+    device.rack = rack
+    device.save(update_fields=['rack'])
+    
+    messages.success(request, f'Dispositivo "{device.serial_id}" vinculado ao rack "{rack.nome}" ({rack.sala.nome}) com sucesso!')
+    return redirect('gestao:device_detalhe', pk=device.pk)
 
 @login_required
 def device_desvincular(request, pk):

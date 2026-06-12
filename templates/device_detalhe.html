@@ -43,8 +43,12 @@
     
     <div>
         {% if device.rack %}
-        <button type="button" class="btn btn-outline-danger rounded-pill px-2 fw-bold me-5" data-bs-toggle="modal" data-bs-target="#desvincularModal">
+        <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold me-5" data-bs-toggle="modal" data-bs-target="#desvincularModal">
             <i class="bi bi-link-45deg me-1"></i> Desvincular
+        </button>
+        {% else %}
+        <button type="button" class="btn btn-outline-primary rounded-pill px-4 fw-bold me-5" data-bs-toggle="modal" data-bs-target="#vincularModal">
+            <i class="bi bi-link-45deg me-1"></i> Vincular a Rack
         </button>
         {% endif %}
     </div>
@@ -70,7 +74,7 @@
                         </div>
                         <div class="col-6">
                             <div class="text-muted small">Memória RAM</div>
-                            <div class="fw-bold text-dark fs-6">{{ device.ram_total_gb }} GB</div>
+                            <div class="fw-bold text-dark fs-6">{{ device.ram }} GB</div>
                         </div>
                         <div class="col-6">
                             <div class="text-muted small">Capacidade de Disco</div>
@@ -121,7 +125,7 @@
                                 </div>
                                 <div class="progress" style="height: 12px;">
                                     <div class="progress-bar bg-info" role="progressbar" style="width: {{ uso_pct }}%;" aria-valuenow="{{ uso_pct }}" aria-valuemin="0" aria-valuemax="100">
-                                        {{ uso_pct }}%
+                                        {{ uso_pct|floatformat:0 }}%
                                     </div>
                                 </div>
                             </div>
@@ -285,5 +289,57 @@
     </div>
 </div>
 
-{% endblock %}
+<!-- Modal de Confirmação para Vincular -->
+<div class="modal fade" id="vincularModal" tabindex="-1" aria-labelledby="vincularModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="vincularModalLabel">
+                    <i class="bi bi-link-45deg me-2"></i>Vincular Dispositivo a um Rack
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'gestao:device_vincular' device.pk %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p class="text-muted mb-3">
+                        Selecione o rack onde este dispositivo será vinculado:
+                    </p>
+                    
+                    <div class="mb-3">
+                        <label for="rack_id" class="form-label fw-bold">Rack</label>
+                        <select class="form-select rounded-pill px-4" id="rack_id" name="rack_id" required>
+                            <option value="">Selecione um rack...</option>
+                            {% for rack in racks_disponiveis %}
+                                <option value="{{ rack.id }}">
+                                    {{ rack.nome }} - {{ rack.sala.nome }} ({{ rack.sala.localizacao }})
+                                </option>
+                            {% empty %}
+                                <option value="" disabled>Nenhum rack cadastrado</option>
+                            {% endfor %}
+                        </select>
+                        {% if not racks_disponiveis %}
+                            <div class="d-flex align-items-center gap-2 mt-3 p-2 rounded-3 bg-light border border-warning-subtle">
+                                <i class="bi bi-exclamation-circle text-warning"></i>
+                                <span class="small text-muted">Nenhum rack cadastrado.</span>
+                                <a href="{% url 'gestao:rack_criar' %}" class="btn btn-outline-primary btn-sm rounded-pill ms-auto" style="font-size: 0.75rem;">
+                                    <i class="bi bi-plus-lg me-1"></i>Criar rack
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center gap-3">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4" {% if not racks_disponiveis %}disabled{% endif %}>
+                        <i class="bi bi-link-45deg me-1"></i> Confirmar Vinculação
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
+{% endblock %}

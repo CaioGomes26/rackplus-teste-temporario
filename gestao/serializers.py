@@ -87,7 +87,7 @@ class DeviceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Device
-        fields = ['id', 'serial_id', 'apelido', 'processador', 'ram', 'armazenamento_total_gb', 'rack', 'criado_em']
+        fields = ['id', 'serial_id', 'apelido', 'sistema_operacional', 'processador', 'ram', 'armazenamento_total_gb', 'rack', 'criado_em']
         extra_kwargs = {
             'serial_id': {'validators': []},
             'apelido': {'required': False, 'allow_null': True, 'allow_blank': True},

@@ -16,11 +16,50 @@ Plataforma desenvolvida para ambientes técnicos e corporativos com o objetivo d
 
 Desenvolver uma aplicação web moderna e responsiva capaz de:
 
+- Receber o inventário base de dispositivos via agente externo de coleta
 - Monitorar dispositivos em tempo real via agente externo de coleta
 - Exibir status dos equipamentos com indicadores visuais (verde/amarelo/vermelho)
 - Centralizar o inventário de infraestrutura em um dashboard hierárquico
 - Registrar e consultar histórico de telemetria por dispositivo
 - Facilitar o gerenciamento técnico com CRUD completo via interface web e API REST
+
+---
+
+## Funcionalidades Implementadas
+
+### Interface Web
+
+- Autenticação de usuários com login e logout
+- Visão geral de salas cadastradas
+- Busca por salas na tela inicial
+- CRUD completo de salas
+- Listagem de racks por sala
+- Busca por racks dentro de uma sala
+- CRUD completo de racks
+- Detalhe do rack com listagem dos devices vinculados
+- Detalhe do device com especificações técnicas e vínculo organizacional
+- Tela de dispositivos descobertos/não vinculados
+- Vínculo de device a rack pela interface web
+- Desvínculo de device para retornar à lista de não vinculados
+- Edição de apelido do device
+- Atalhos laterais para navegação principal
+
+### Inventário de Devices
+
+O model `Device` representa o inventário estático recebido do agente externo. Cada device possui:
+
+- `serial_id`: identificador único do equipamento
+- `apelido`: nome amigável opcional definido pela interface
+- `sistema_operacional`: sistema operacional identificado pelo agente
+- `processador`: descrição do processador
+- `ram`: memória RAM em GB
+- `armazenamento_total_gb`: capacidade total de armazenamento em GB
+- `rack`: vínculo opcional com um rack
+- `criado_em`: data/hora de cadastro inicial
+
+O vínculo com rack é opcional. Quando `rack = null`, o device é considerado **não vinculado** e aparece na tela de dispositivos descobertos, aguardando associação manual a uma sala/rack.
+
+> A telemetria em tempo real e o histórico detalhado serão evoluídos nas próximas etapas do projeto.
 
 ---
 
@@ -297,6 +336,17 @@ POST /api/token/refresh/
 | `PATCH` | `/api/racks/<id>/` | Atualização parcial de um rack |
 | `DELETE` | `/api/racks/<id>/` | Remover um rack |
 
+#### Devices
+
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| `GET` | `/api/devices/` | Listar todos os devices |
+| `POST` | `/api/devices/` | Cadastrar ou atualizar um device pelo `serial_id` |
+| `GET` | `/api/devices/<id>/` | Detalhe de um device |
+| `PUT` | `/api/devices/<id>/` | Atualizar um device |
+| `PATCH` | `/api/devices/<id>/` | Atualização parcial de um device |
+| `DELETE` | `/api/devices/<id>/` | Remover um device |
+
 ### Salas com racks aninhados
 
 O endpoint `GET /api/salas/` retorna os racks associados a cada sala de forma aninhada.
@@ -326,7 +376,98 @@ Exemplo de resposta:
 
 O campo `racks` contém uma lista simplificada dos racks pertencentes à sala, permitindo consultar a estrutura hierárquica sem a necessidade de chamadas adicionais para a API de racks.
 
-> Novos endpoints serão adicionados conforme o desenvolvimento avança.
+### Detalhe de rack com devices aninhados
+
+O endpoint `GET /api/racks/<id>/` utiliza um serializer de detalhe que inclui os devices vinculados ao rack.
+
+Exemplo de resposta:
+
+```json
+{
+  "id": 1,
+  "nome": "Rack Principal",
+  "sala": 1,
+  "localizacao_sala": "Bloco A",
+  "devices": [
+    {
+      "id": 1,
+      "serial_id": "NT-001"
+    },
+    {
+      "id": 2,
+      "serial_id": "NT-002"
+    }
+  ],
+  "criado_em": "2026-06-08T10:00:00Z"
+}
+```
+
+O campo `devices` contém uma lista simplificada dos equipamentos vinculados ao rack, permitindo visualizar a composição do rack em uma única chamada.
+
+### Registro automático de devices
+
+O endpoint `POST /api/devices/` foi preparado para integração com o agente externo de coleta.
+
+Campos esperados:
+
+```json
+{
+  "serial_id": "NT-001",
+  "sistema_operacional": "Windows 11 Pro",
+  "processador": "Intel Core i7",
+  "ram": 16,
+  "armazenamento_total_gb": 512
+}
+```
+
+Comportamento:
+
+- Se o `serial_id` ainda não existir, a API cria um novo device.
+- Se o `serial_id` já existir, a API atualiza as especificações técnicas do device existente.
+- O vínculo com rack não é definido automaticamente pelo agente.
+- Devices criados via API entram com `rack = null` e ficam disponíveis na tela de **Dispositivos Descobertos** para associação manual pela interface web.
+
+Exemplo de resposta ao criar:
+
+```json
+{
+  "success": true,
+  "message": "Device cadastrado automaticamente com sucesso.",
+  "data": {
+    "id": 1,
+    "serial_id": "NT-001",
+    "apelido": null,
+    "sistema_operacional": "Windows 11 Pro",
+    "processador": "Intel Core i7",
+    "ram": 16,
+    "armazenamento_total_gb": 512,
+    "rack": null,
+    "criado_em": "2026-06-08T10:00:00Z"
+  }
+}
+```
+
+Exemplo de resposta ao atualizar um device já existente:
+
+```json
+{
+  "success": true,
+  "message": "Device atualizado automaticamente com sucesso.",
+  "data": {
+    "id": 1,
+    "serial_id": "NT-001",
+    "apelido": "Notebook Principal",
+    "sistema_operacional": "Windows 11 Pro",
+    "processador": "Intel Core i7",
+    "ram": 32,
+    "armazenamento_total_gb": 1024,
+    "rack": 1,
+    "criado_em": "2026-06-08T10:00:00Z"
+  }
+}
+```
+
+> Novos endpoints e campos de telemetria serão adicionados conforme o desenvolvimento avança.
 
 ---
 

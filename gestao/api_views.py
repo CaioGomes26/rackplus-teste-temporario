@@ -1,7 +1,13 @@
 from rest_framework import viewsets, status
 from rest_framework.response import Response
-from .models import Sala, Rack, Device
-from .serializers import SalaSerializer, RackSerializer, RackDetalheSerializer, DeviceSerializer
+from .models import Sala, Rack, Device, TelemetryLog
+from .serializers import (
+    SalaSerializer,
+    RackSerializer,
+    RackDetalheSerializer,
+    DeviceSerializer,
+    TelemetryLogSerializer,
+)
 
 
 class PadraoRackPlusViewSet(viewsets.ModelViewSet):
@@ -84,3 +90,8 @@ class DeviceViewSet(PadraoRackPlusViewSet):
             'message': f'Device {acao} automaticamente com sucesso.',
             'data': serializer_resposta.data,
         }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+class TelemetryLogViewSet(PadraoRackPlusViewSet):
+    queryset = TelemetryLog.objects.select_related('device').all()
+    serializer_class = TelemetryLogSerializer

@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 from .models import Sala, Rack, Device, DeviceTelemetry, TelemetryLog
 
@@ -130,14 +131,17 @@ class TelemetryLogSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        log = TelemetryLog.objects.create(**validated_data)
-        DeviceTelemetry.objects.update_or_create(
-            device=log.device,
-            defaults={
-                'bateria_pct': log.bateria_pct,
-                'status_conexao': log.status_conexao,
-                'armazenamento_usado_gb': log.armazenamento_usado_gb,
-                'ultimo_log': log.registrado_em,
-            }
-        )
+        with transaction.atomic():
+            log = TelemetryLog.objects.create(**validated_data)
+            DeviceTelemetry.objects.update_or_create(
+                device=log.device,
+                defaults={
+                    'bateria_pct': log.bateria_pct,
+                    'status_conexao': log.status_conexao,
+                    'armazenamento_usado_gb': log.armazenamento_usado_gb,
+                    'ultimo_log': log.registrado_em,
+                },
+            )
+
         return log
+    

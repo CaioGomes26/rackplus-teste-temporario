@@ -137,6 +137,56 @@
     </main>
 
     {% block extra_js %}{% endblock %}
+    {% if user.is_authenticated %}
+    <script>
+        (function () {
+            let socket = null;
+            let reconnectTimer = null;
+
+            function connect() {
+                const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+                const socketUrl = `${protocol}://${window.location.host}/ws/live/`;
+                socket = new WebSocket(socketUrl);
+
+                socket.onmessage = function (event) {
+                    try {
+                        const payload = JSON.parse(event.data);
+                        window.dispatchEvent(new CustomEvent('rackplus:global-update', {
+                            detail: payload
+                        }));
+
+                        if (payload.event === 'telemetry.updated') {
+                            window.dispatchEvent(new CustomEvent('rackplus:telemetry-update', {
+                                detail: payload
+                            }));
+                        }
+
+                        window.dispatchEvent(new CustomEvent('rackplus:app-update', {
+                            detail: payload
+                        }));
+                    } catch (error) {
+                        console.debug('WebSocket payload invalid.', error);
+                    }
+
+                    window.location.reload();
+                };
+
+                socket.onerror = function () {
+                    socket.close();
+                };
+
+                socket.onclose = function () {
+                    if (reconnectTimer) {
+                        clearTimeout(reconnectTimer);
+                    }
+                    reconnectTimer = setTimeout(connect, 2000);
+                };
+            }
+
+            connect();
+        })();
+    </script>
+    {% endif %}
     
     <script>
         document.addEventListener("DOMContentLoaded", function() {

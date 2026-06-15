@@ -1,5 +1,12 @@
+import logging
+
+from django.db import transaction
 from rest_framework import serializers
 from .models import Sala, Rack, Device, DeviceTelemetry, TelemetryLog
+from .realtime import broadcast_global_update
+
+
+logger = logging.getLogger(__name__)
 
 
 class RackSimplificadoSerializer(serializers.ModelSerializer):
@@ -130,14 +137,50 @@ class TelemetryLogSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        log = TelemetryLog.objects.create(**validated_data)
-        DeviceTelemetry.objects.update_or_create(
-            device=log.device,
-            defaults={
+        with transaction.atomic():
+            log = TelemetryLog.objects.create(**validated_data)
+            telemetry, _ = DeviceTelemetry.objects.update_or_create(
+                device=log.device,
+                defaults={
+                    'bateria_pct': log.bateria_pct,
+                    'status_conexao': log.status_conexao,
+                    'armazenamento_usado_gb': log.armazenamento_usado_gb,
+                    'ultimo_log': log.registrado_em,
+                },
+            )
+
+            transaction.on_commit(
+                lambda: self._notificar_websocket(log, telemetry)
+            )
+
+        return log
+
+    def _notificar_websocket(self, log, telemetry):
+        payload = {
+            'event': 'telemetry.updated',
+            'scope': 'global',
+            'device_id': log.device_id,
+            'device_serial_id': log.device.serial_id,
+            'rack_id': log.device.rack_id,
+            'sala_id': log.device.rack.sala_id if log.device.rack_id and log.device.rack else None,
+            'telemetria_atual': {
+                'bateria_pct': telemetry.bateria_pct,
+                'status_conexao': telemetry.status_conexao,
+                'armazenamento_usado_gb': telemetry.armazenamento_usado_gb,
+                'ultimo_log': telemetry.ultimo_log.isoformat() if telemetry.ultimo_log else None,
+                'atualizado_em': telemetry.atualizado_em.isoformat() if telemetry.atualizado_em else None,
+            },
+            'log': {
+                'id': log.id,
                 'bateria_pct': log.bateria_pct,
                 'status_conexao': log.status_conexao,
                 'armazenamento_usado_gb': log.armazenamento_usado_gb,
-                'ultimo_log': log.registrado_em,
-            }
-        )
-        return log
+                'registrado_em': log.registrado_em.isoformat() if log.registrado_em else None,
+            },
+        }
+
+        try:
+            broadcast_global_update(payload)
+        except Exception:
+            logger.exception('Falha ao notificar websocket do device %s', log.device_id)
+    

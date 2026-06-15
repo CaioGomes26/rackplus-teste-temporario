@@ -83,7 +83,7 @@ class DeviceTelemetry(models.Model):
     )
     status_conexao = models.CharField(max_length=25, choices=STATUS_CHOICES, default='desconectado')
     armazenamento_usado_gb = models.PositiveIntegerField(default=0)
-    ultimo_log = models.DateTimeField()
+    ultimo_log = models.DateTimeField(null=True, blank=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
     class Meta:

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Sala, Rack, Device
+from .models import Sala, Rack, Device, DeviceTelemetry, TelemetryLog
 
 
 class RackSimplificadoSerializer(serializers.ModelSerializer):
@@ -92,3 +92,52 @@ class DeviceSerializer(serializers.ModelSerializer):
             'serial_id': {'validators': []},
             'apelido': {'required': False, 'allow_null': True, 'allow_blank': True},
         }
+
+
+class TelemetryLogSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TelemetryLog
+        fields = [
+            'id',
+            'device',
+            'bateria_pct',
+            'status_conexao',
+            'armazenamento_usado_gb',
+            'registrado_em',
+        ]
+        read_only_fields = ['id', 'registrado_em']
+
+    def validate(self, attrs):
+        device = attrs.get('device', getattr(self.instance, 'device', None))
+        armazenamento_usado = attrs.get(
+            'armazenamento_usado_gb',
+            getattr(self.instance, 'armazenamento_usado_gb', None)
+        )
+
+        if (
+            device
+            and armazenamento_usado is not None
+            and armazenamento_usado > device.armazenamento_total_gb
+        ):
+            raise serializers.ValidationError({
+                'armazenamento_usado_gb': (
+                    f'O armazenamento usado ({armazenamento_usado} GB) nao pode '
+                    f'ser maior que o armazenamento total do device '
+                    f'{device.serial_id} ({device.armazenamento_total_gb} GB).'
+                )
+            })
+
+        return attrs
+
+    def create(self, validated_data):
+        log = TelemetryLog.objects.create(**validated_data)
+        DeviceTelemetry.objects.update_or_create(
+            device=log.device,
+            defaults={
+                'bateria_pct': log.bateria_pct,
+                'status_conexao': log.status_conexao,
+                'armazenamento_usado_gb': log.armazenamento_usado_gb,
+                'ultimo_log': log.registrado_em,
+            }
+        )
+        return log

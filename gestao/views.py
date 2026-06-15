@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 from .models import Sala, Rack, Device
+from .realtime import broadcast_global_update
 
 
 from .forms import SalaForm, RackForm
@@ -101,6 +102,15 @@ def sala_deletar(request, pk):
     sala = get_object_or_404(Sala, pk=pk)
     if request.method == 'POST':
         sala.delete()
+        broadcast_global_update({
+            'event': 'app.updated',
+            'scope': 'global',
+            'resource': 'sala',
+            'action': 'deleted',
+            'object_id': sala.pk,
+            'label': sala.nome,
+            'localizacao': sala.localizacao,
+        })
         return redirect('gestao:home')
     return render(request, 'form/confirmar_exclusao.html', {'objeto': sala, 'tipo': 'Sala', 'titulo': f'Excluir {sala.nome}'})
 
@@ -222,6 +232,16 @@ def rack_deletar(request, pk):
 
     if request.method == 'POST':
         rack.delete()
+        broadcast_global_update({
+            'event': 'app.updated',
+            'scope': 'global',
+            'resource': 'rack',
+            'action': 'deleted',
+            'object_id': rack.pk,
+            'label': rack.nome,
+            'sala_id': sala.pk,
+            'sala_nome': sala.nome,
+        })
         messages.success(request, 'Rack removido com sucesso!')
         return redirect('gestao:sala_detalhe', pk=sala.pk)
 

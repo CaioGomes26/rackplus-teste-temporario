@@ -1,6 +1,7 @@
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from .models import Sala, Rack, Device, TelemetryLog
+from .realtime import broadcast_global_update
 from .serializers import (
     SalaSerializer,
     RackSerializer,
@@ -41,7 +42,17 @@ class PadraoRackPlusViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
         instance_id = instance.id
+        model_name = instance._meta.model_name
+        model_label = str(instance)
         super().destroy(request, *args, **kwargs)
+        broadcast_global_update({
+            'event': 'app.updated',
+            'scope': 'global',
+            'resource': model_name,
+            'action': 'deleted',
+            'object_id': instance_id,
+            'label': model_label,
+        })
         return Response({
             'success': True,
             'message': f'{self.model_name_br} removido(a) com sucesso.',

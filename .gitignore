@@ -27,3 +27,14 @@ staticfiles/
 .env
 .secret
 secrets.json
+
+# PyInstaller & Agent Build
+build/
+dist/
+dist_release/
+*.spec
+*.zip
+agente/*.db
+agente/*.db-journal
+agente/__pycache__/
+

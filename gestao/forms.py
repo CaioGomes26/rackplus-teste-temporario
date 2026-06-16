@@ -55,3 +55,15 @@ class DeviceForm(BaseStyledForm):
         self.fields['rack'].queryset = Rack.objects.select_related('sala').all()
         self.fields['rack'].empty_label = '--- Sem rack (não vinculado) ---'
         self.fields['apelido'].required = False
+
+from django.contrib.auth.forms import AuthenticationForm
+from django.core.exceptions import ValidationError
+
+class AgentBlockAuthenticationForm(AuthenticationForm):
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if user.groups.filter(name='Agentes de Telemetria').exists():
+            raise ValidationError(
+                "Contas de serviço (agentes) não possuem acesso à interface web.",
+                code='invalid_login',
+            )

@@ -100,10 +100,10 @@
                         <div class="row g-3">
                             <div class="col-6">
                                 <div class="text-muted small mb-1">Status de Conexão</div>
-                                {% if telemetria.status_conexao == 'conectado' or telemetria.status_conexao == 'carregando' %}
+                                {% if telemetria.status_conexao == 'conectado' or telemetria.status_conexao == 'conectado_carregando' %}
                                     <span class="badge bg-success rounded-pill px-3 py-2 fs-6">Online</span>
-                                {% elif telemetria.status_conexao == 'bateria' %}
-                                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fs-6">Na Bateria</span>
+                                {% elif telemetria.status_conexao == 'desconectado' %}
+                                    <span class="badge bg-secondary rounded-pill px-3 py-2 fs-6">Offline</span>
                                 {% else %}
                                     <span class="badge bg-danger rounded-pill px-3 py-2 fs-6">Problema</span>
                                 {% endif %}
@@ -168,10 +168,10 @@
                         <tr>
                             <td class="fw-medium">{{ log.registrado_em|date:"d/m/Y H:i:s" }}</td>
                             <td>
-                                {% if log.status_conexao == 'conectado' or log.status_conexao == 'carregando' %}
+                                {% if log.status_conexao == 'conectado' or log.status_conexao == 'conectado_carregando' %}
                                     <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3">Online</span>
-                                {% elif log.status_conexao == 'bateria' %}
-                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3">Na Bateria</span>
+                                {% elif log.status_conexao == 'desconectado' %}
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3">Offline</span>
                                 {% else %}
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3">Problema</span>
                                 {% endif %}

@@ -303,15 +303,27 @@ def device_detalhe(request, pk):
     device = get_object_or_404(Device, pk=pk)
     tem_telemetria = device.tem_telemetria
     
+    # Buscar telemetria atual e calcular o percentual de armazenamento usado
+    telemetria = getattr(device, 'telemetria_atual', None)
+    uso_pct = 0
+    if telemetria and device.armazenamento_total_gb:
+        uso_pct = (telemetria.armazenamento_usado_gb / device.armazenamento_total_gb) * 100
+
+    # Buscar os logs de telemetria recentes (ultimos 10)
+    logs = device.logs.all()[:10]
+
     # Buscar todos os racks disponiveis (para vincular)
     racks_disponiveis = Rack.objects.select_related('sala').all()
 
-    # Usa apelido se existir, senão usa serial_id
+    # Usa apelido se existir, senao usa serial_id
     nome_exibicao = device.apelido if device.apelido else device.serial_id
     
     context = {
         'device': device,
         'tem_telemetria': tem_telemetria,
+        'telemetria': telemetria,
+        'uso_pct': uso_pct,
+        'logs': logs,
         'racks_disponiveis': racks_disponiveis,
         'titulo': f'Detalhes do Device: {nome_exibicao}'
     }
